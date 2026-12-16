@@ -21,9 +21,12 @@ public sealed partial class MainWindow : Window
     private readonly IntPtr _ownHwnd;
     private readonly Microsoft.UI.Dispatching.DispatcherQueue _dispatcher;
     private readonly Dictionary<string, TextBlock> _storeOutputs = new();
-    private readonly Dictionary<string, Button> _storeButtons = new();
+    private readonly List<Button> _storeButtons = new();
     private readonly DispatcherTimer _statusTimer = new() { Interval = TimeSpan.FromSeconds(8) };
     private bool _initializing;
+    private bool _newsLoaded;
+    private bool _newsLoading;
+    private bool _wingetAvailable = true;
     private UpdateInfo? _pendingUpdate;
 
     public MainWindow()
@@ -62,6 +65,7 @@ public sealed partial class MainWindow : Window
         RootGrid.Loaded += (_, _) =>
         {
             VersionText.Text = $"Mevcut sürüm: {UpdateService.CurrentVersion}";
+            NewsVersionText.Text = $"Mevcut sürüm: {UpdateService.CurrentVersion}";
             OsText.Text = $"Sistem: Windows {Environment.OSVersion.Version} " +
                           $"({(SystemService.IsWindows11 ? "Windows 11" : "Windows 10")})";
 
@@ -73,6 +77,7 @@ public sealed partial class MainWindow : Window
             }
 
             LoadSettings();
+            UpdateHomeSummary();
             ShowStatus("Hazır. Ayarlar seçtiğinde anında uygulanır.", MessageKind.Info);
 
             // Sessiz güncelleme denetimi (internet yoksa sorun çıkarmaz).
@@ -87,13 +92,55 @@ public sealed partial class MainWindow : Window
 
     private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
-        if (PersonalizationPanel is null || SettingsPanel is null)
+        if (HomePanel is null || PersonalizationPanel is null || SettingsPanel is null
+            || StorePanel is null || NewsPanel is null)
             return;
 
         var tag = (args.SelectedItem as NavigationViewItem)?.Tag as string;
-        PersonalizationPanel.Visibility = tag is null or "personal" ? Visibility.Visible : Visibility.Collapsed;
-        SettingsPanel.Visibility = tag == "settings" ? Visibility.Visible : Visibility.Collapsed;
-        StorePanel.Visibility = tag == "store" ? Visibility.Visible : Visibility.Collapsed;
+        if (tag is not null)
+            ShowPage(tag);
+    }
+
+    private void ShowPage(string page)
+    {
+        HomePanel.Visibility = page == "home" ? Visibility.Visible : Visibility.Collapsed;
+        PersonalizationPanel.Visibility = page == "personal" ? Visibility.Visible : Visibility.Collapsed;
+        StorePanel.Visibility = page == "store" ? Visibility.Visible : Visibility.Collapsed;
+        NewsPanel.Visibility = page == "news" ? Visibility.Visible : Visibility.Collapsed;
+        SettingsPanel.Visibility = page == "settings" ? Visibility.Visible : Visibility.Collapsed;
+
+        if (page == "news")
+            _ = LoadNewsAsync();
+        if (page == "home")
+            UpdateHomeSummary();
+    }
+
+    private void HomeTile_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string tag })
+            return;
+
+        if (tag == "personal")
+        {
+            Nav.SelectedItem = null;
+            ShowPage("personal");
+            return;
+        }
+
+        var item = Nav.MenuItems.Concat(Nav.FooterMenuItems)
+            .OfType<NavigationViewItem>()
+            .FirstOrDefault(i => (i.Tag as string) == tag);
+
+        if (item is not null)
+            Nav.SelectedItem = item;
+        else
+            ShowPage(tag);
+    }
+
+    private void UpdateHomeSummary()
+    {
+        HomeSystemText.Text =
+            $"Windows {Environment.OSVersion.Version} · {(SystemService.IsWindows11 ? "Windows 11" : "Windows 10")} · WinTune {UpdateService.CurrentVersion}";
     }
 
     // ---------- Ayarları yükle ----------
@@ -593,19 +640,16 @@ public sealed partial class MainWindow : Window
     {
         BuildStoreList();
 
-        var available = await StoreService.IsWingetAvailableAsync();
-        if (available)
-        {
-            WingetNote.Text = "Kurulumlar winget üzerinden yapılır. Bazı uygulamalar yönetici izni isteyebilir.";
-            return;
-        }
+        _wingetAvailable = await StoreService.IsWingetAvailableAsync();
+        foreach (var button in _storeButtons)
+            button.IsEnabled = _wingetAvailable;
 
-        WingetNote.Text = "winget bulunamadı (Microsoft Store → App Installer gerekli). Kur düğmeleri devre dışı.";
-        foreach (var button in _storeButtons.Values)
-            button.IsEnabled = false;
+        WingetNote.Text = _wingetAvailable
+            ? "Kurulumlar winget üzerinden yapılır. Bazı uygulamalar yönetici izni isteyebilir."
+            : "winget bulunamadı (Microsoft Store → App Installer gerekli). Kur düğmeleri devre dışı.";
     }
 
-    private void BuildStoreList()
+    private void BuildStoreList(string filter = "")
     {
         StoreList.Children.Clear();
         _storeOutputs.Clear();
@@ -617,6 +661,11 @@ public sealed partial class MainWindow : Window
 
         foreach (var app in StoreService.Catalog)
         {
+            if (filter.Length > 0 &&
+                !app.Name.Contains(filter, StringComparison.OrdinalIgnoreCase) &&
+                !app.Description.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                continue;
+
             var output = new TextBlock
             {
                 FontFamily = new FontFamily("Consolas"),
@@ -654,14 +703,24 @@ public sealed partial class MainWindow : Window
             text.Children.Add(new TextBlock { Text = app.Description, FontSize = 12, Foreground = secondary });
             text.Children.Add(output);
 
-            var install = new Button
-            {
-                Content = "Kur",
-                Tag = app.WingetId,
-                VerticalAlignment = VerticalAlignment.Top
-            };
+            var actions = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Top };
+
+            var install = new Button { Content = "Kur", Tag = app.WingetId, HorizontalAlignment = HorizontalAlignment.Stretch };
             install.Click += InstallApp_Click;
-            _storeButtons[app.WingetId] = install;
+
+            var remove = new Button { Content = "Kaldır", Tag = app.WingetId, HorizontalAlignment = HorizontalAlignment.Stretch };
+            remove.Click += UninstallApp_Click;
+
+            actions.Children.Add(install);
+            actions.Children.Add(remove);
+            _storeButtons.Add(install);
+            _storeButtons.Add(remove);
+
+            if (!_wingetAvailable)
+            {
+                install.IsEnabled = false;
+                remove.IsEnabled = false;
+            }
 
             var grid = new Grid { ColumnSpacing = 12 };
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -669,10 +728,10 @@ public sealed partial class MainWindow : Window
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             Grid.SetColumn(badge, 0);
             Grid.SetColumn(text, 1);
-            Grid.SetColumn(install, 2);
+            Grid.SetColumn(actions, 2);
             grid.Children.Add(badge);
             grid.Children.Add(text);
-            grid.Children.Add(install);
+            grid.Children.Add(actions);
 
             StoreList.Children.Add(new Border
             {
@@ -728,6 +787,113 @@ public sealed partial class MainWindow : Window
         if (text.Length > 2000)
             text = "…" + text[^1500..];
         output.Text = text;
+    }
+
+    private void StoreSearchBox_TextChanged(object sender, TextChangedEventArgs e) =>
+        BuildStoreList(StoreSearchBox.Text?.Trim() ?? "");
+
+    private async void UninstallApp_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string wingetId } button)
+            return;
+
+        button.IsEnabled = false;
+
+        var output = _storeOutputs.TryGetValue(wingetId, out var block) ? block : null;
+        if (output is not null)
+        {
+            output.Visibility = Visibility.Visible;
+            output.Text = string.Empty;
+        }
+
+        try
+        {
+            var exitCode = await StoreService.UninstallAsync(wingetId, line =>
+                _dispatcher.TryEnqueue(() => AppendStoreOutput(output, line)));
+
+            ShowStatus(exitCode == 0
+                    ? $"{wingetId} kaldırıldı."
+                    : $"{wingetId} kaldırma bitti (çıkış kodu {exitCode}); kurulu olmayabilir.",
+                exitCode == 0 ? MessageKind.Success : MessageKind.Error);
+        }
+        catch (Exception ex)
+        {
+            ShowStatus($"Kaldırma başlatılamadı: {ex.Message}", MessageKind.Error);
+        }
+        finally
+        {
+            button.IsEnabled = true;
+        }
+    }
+
+    // ---------- Yenilikler ----------
+
+    private void RefreshNews_Click(object sender, RoutedEventArgs e) => _ = LoadNewsAsync(force: true);
+
+    private async Task LoadNewsAsync(bool force = false)
+    {
+        if (_newsLoading || (_newsLoaded && !force))
+            return;
+
+        _newsLoading = true;
+        NewsStatus.Text = "Sürüm notları yükleniyor...";
+        if (force)
+            ReleasesList.Children.Clear();
+
+        try
+        {
+            var releases = await UpdateService.GetReleasesAsync();
+            _newsLoaded = true;
+            NewsStatus.Text = releases.Count == 0 ? "Henüz yayınlanmış sürüm notu yok." : string.Empty;
+
+            var isDark = RootGrid.ActualTheme == ElementTheme.Dark;
+            var secondary = new SolidColorBrush(isDark ? Hex(0xFF9CA3AF) : Hex(0xFF6B7280));
+
+            ReleasesList.Children.Clear();
+            foreach (var release in releases)
+            {
+                var stack = new StackPanel { Spacing = 4 };
+                stack.Children.Add(new TextBlock
+                {
+                    Text = release.Name,
+                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
+                });
+
+                if (release.PublishedAt is { } date)
+                    stack.Children.Add(new TextBlock
+                    {
+                        Text = date.LocalDateTime.ToString("d MMM yyyy HH:mm"),
+                        FontSize = 11,
+                        Foreground = secondary
+                    });
+
+                if (!string.IsNullOrWhiteSpace(release.Body))
+                    stack.Children.Add(new TextBlock
+                    {
+                        Text = release.Body.Trim(),
+                        FontSize = 12,
+                        TextWrapping = TextWrapping.Wrap,
+                        Foreground = secondary,
+                        IsTextSelectionEnabled = true
+                    });
+
+                ReleasesList.Children.Add(new Border
+                {
+                    Background = new SolidColorBrush(isDark ? Hex(0xFF1F2937) : Hex(0xFFF9FAFB)),
+                    CornerRadius = new CornerRadius(10),
+                    Padding = new Thickness(14, 10, 14, 10),
+                    Child = stack
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            NewsStatus.Text = $"Sürüm notları yüklenemedi: {ex.Message}";
+        }
+        finally
+        {
+            _newsLoading = false;
+        }
     }
 
     // ---------- Durum çubuğu ----------

@@ -49,10 +49,16 @@ public static class StoreService
     }
 
     /// <summary>Uygulamayı winget ile kurar; çıkış kodunu döner (0 = başarılı).</summary>
-    public static async Task<int> InstallAsync(string wingetId, Action<string>? output = null)
+    public static Task<int> InstallAsync(string wingetId, Action<string>? output = null) =>
+        RunAsync($"install --id \"{wingetId}\" -e --accept-source-agreements --accept-package-agreements --disable-interactivity", output);
+
+    /// <summary>Uygulamayı winget ile kaldırır; çıkış kodunu döner (0 = başarılı).</summary>
+    public static Task<int> UninstallAsync(string wingetId, Action<string>? output = null) =>
+        RunAsync($"uninstall --id \"{wingetId}\" -e --disable-interactivity", output);
+
+    private static async Task<int> RunAsync(string arguments, Action<string>? output)
     {
-        var psi = new ProcessStartInfo("winget",
-            $"install --id \"{wingetId}\" -e --accept-source-agreements --accept-package-agreements --disable-interactivity")
+        var psi = new ProcessStartInfo("winget", arguments)
         {
             UseShellExecute = false,
             CreateNoWindow = true,
@@ -83,6 +89,7 @@ public static class StoreService
     }
 
     private static readonly Regex Ansi = new(@"\x1B\[[0-9;?]*[a-zA-Z]", RegexOptions.Compiled);
+ = new(@"\x1B\[[0-9;?]*[a-zA-Z]", RegexOptions.Compiled);
 
     private static string? Clean(string? line)
     {

@@ -35,9 +35,9 @@
             </NavigationView.PaneHeader>
 
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="Kişiselleştirme" Tag="personal" IsSelected="True">
+                <NavigationViewItem Content="Giriş" Tag="home" IsSelected="True">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE790;"/>
+                        <FontIcon Glyph="&#xE80F;"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Content="Mağaza" Tag="store">
@@ -48,6 +48,11 @@
             </NavigationView.MenuItems>
 
             <NavigationView.FooterMenuItems>
+                <NavigationViewItem Content="Yenilikler" Tag="news">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE946;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem Content="Ayarlar" Tag="settings">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE713;"/>
@@ -62,8 +67,97 @@
                 </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0">
+                    <!-- ================= GİRİŞ ================= -->
+                    <ScrollViewer x:Name="HomePanel" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="16" Padding="0,0,12,0">
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Hoş geldin" FontSize="30" FontWeight="SemiBold"/>
+                                <TextBlock Text="Windows'unu kendine göre ayarla: görünüm, dock, ikonlar ve uygulama mağazası."
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            </StackPanel>
+
+                            <Grid ColumnSpacing="12" RowSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <Button Grid.Row="0" Grid.Column="0" Tag="personal" Click="HomeTile_Click"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                        Padding="16" CornerRadius="12">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <FontIcon Glyph="&#xE790;" FontSize="20"/>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="Kişiselleştirme" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Tema, dock, masaüstü ve ikonlar" FontSize="12"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Grid.Row="0" Grid.Column="1" Tag="store" Click="HomeTile_Click"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                        Padding="16" CornerRadius="12">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <FontIcon Glyph="&#xE719;" FontSize="20"/>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="Mağaza" FontWeight="SemiBold"/>
+                                            <TextBlock Text="winget ile uygulama kur" FontSize="12"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Grid.Row="1" Grid.Column="0" Tag="news" Click="HomeTile_Click"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                        Padding="16" CornerRadius="12">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <FontIcon Glyph="&#xE946;" FontSize="20"/>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="Yenilikler" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Sürüm notları ve değişiklikler" FontSize="12"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Grid.Row="1" Grid.Column="1" Tag="settings" Click="HomeTile_Click"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                        Padding="16" CornerRadius="12">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <FontIcon Glyph="&#xE713;" FontSize="20"/>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="Ayarlar" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Güncelleme, genel ve sıfırlama" FontSize="12"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1" CornerRadius="12" Padding="16">
+                                <StackPanel Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE7F4;" FontSize="16"/>
+                                        <TextBlock Text="Sistem" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="HomeSystemText" FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+                    </ScrollViewer>
+
                     <!-- ================= KİŞİSELLEŞTİRME ================= -->
-                    <ScrollViewer x:Name="PersonalizationPanel" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer x:Name="PersonalizationPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                         <StackPanel Spacing="12" Padding="0,0,12,0">
 
                             <StackPanel Spacing="2" Margin="0,0,0,4">
@@ -393,7 +487,32 @@
                             <TextBlock x:Name="WingetNote" FontSize="12" TextWrapping="Wrap"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
+                            <TextBox x:Name="StoreSearchBox" PlaceholderText="Uygulama ara..."
+                                     TextChanged="StoreSearchBox_TextChanged"/>
+
                             <StackPanel x:Name="StoreList" Spacing="8"/>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- ================= YENİLİKLER ================= -->
+                    <ScrollViewer x:Name="NewsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="12" Padding="0,0,12,0">
+                            <StackPanel Spacing="2" Margin="0,0,0,4">
+                                <TextBlock Text="Yenilikler" FontSize="26" FontWeight="SemiBold"/>
+                                <TextBlock Text="Sürüm notları ve son değişiklikler."
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            </StackPanel>
+
+                            <Grid>
+                                <TextBlock x:Name="NewsVersionText" VerticalAlignment="Center" FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <Button Content="Yenile" HorizontalAlignment="Right" Click="RefreshNews_Click"/>
+                            </Grid>
+
+                            <TextBlock x:Name="NewsStatus" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                            <StackPanel x:Name="ReleasesList" Spacing="8"/>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>

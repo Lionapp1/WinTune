@@ -11,7 +11,12 @@ Yerel, **offline**, açık kaynaklı Windows kişiselleştirme ve otomasyon merk
 
 ## Sayfalar
 
+### Giriş
+- Hoş geldin ekranı: Kişiselleştirme, Mağaza, Yenilikler ve Ayarlar'a hızlı erişim kartları
+- Sistem özeti (Windows sürümü, uygulama sürümü)
+
 ### Kişiselleştirme
+(Giriş sayfasından erişilir)
 - **Görünüm**: koyu/açık tema · vurgu rengi (8 hazır renk veya özel hex)
 - **Masaüstü**: duvar kağıdı seç/uygula · masaüstü simgelerini gizle · klasör ikonu (Mavi, Mor, Yeşil, Turuncu; geri alma destekli)
 - **Dock / Görev Çubuğu**: gizle/göster · otomatik gizle · hizalama (sol/orta) · **dock görünümü** (Varsayılan, Şeffaf, Akrilik, Blur) · saatte saniye · widget ve görev görünümü düğmeleri · arama kutusu modu · Explorer'ı yeniden başlat · ikon önbelleğini yenile
@@ -25,8 +30,11 @@ Yerel, **offline**, açık kaynaklı Windows kişiselleştirme ve otomasyon merk
 
 ### Mağaza
 - `winget` ile kurulabilen popüler uygulamaların seçili listesi (PowerToys, Files, TranslucentTB, Everything, 7-Zip, VLC...)
-- Tek tıkla **Kur**; kurulum çıktısı uygulamanın içinde canlı görünür
+- Arama kutusu ve tek tıkla **Kur / Kaldır**; kurulum çıktısı uygulamanın içinde canlı görünür
 - winget yoksa (App Installer eksikse) düğmeler otomatik devre dışı
+
+### Yenilikler
+- GitHub Release'lerinden sürüm notları; internet yoksa bilgi mesajı gösterir
 
 ### Otomatik güncelleme nasıl çalışır?
 Her başarılı derleme GitHub Releases'e sürüm olarak yayınlanır (`v1.0.<build>` gibi). Uygulama açılışta sessizce yeni sürümü denetler; varsa Ayarlar sekmesinde bildirim gösterir. "İndir ve kur" kurulum paketini indirip başlatır.

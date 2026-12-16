@@ -4,6 +4,8 @@ namespace WindowsAutomationBot.Services;
 
 public sealed record UpdateInfo(Version Version, string DownloadUrl, string Notes);
 
+public sealed record ReleaseNote(string Tag, string Name, DateTimeOffset? PublishedAt, string Body, string Url);
+
 /// <summary>GitHub Releases üzerinden sürüm denetimi ve kurulum paketi indirme.</summary>
 public static class UpdateService
 {
@@ -65,6 +67,36 @@ public static class UpdateService
         }
 
         return best;
+    }
+
+    /// <summary>Son sürümleri (sürüm notlarıyla) döner.</summary>
+    public static async Task<IReadOnlyList<ReleaseNote>> GetReleasesAsync(int count = 10, CancellationToken ct = default)
+    {
+        using var http = CreateClient();
+        using var response = await http.GetAsync($"{RepoApi}/releases?per_page={count}", ct);
+        response.EnsureSuccessStatusCode();
+
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+        var list = new List<ReleaseNote>();
+        foreach (var release in doc.RootElement.EnumerateArray())
+        {
+            if (release.TryGetProperty("draft", out var draft) && draft.GetBoolean())
+                continue;
+
+            var tag = release.GetProperty("tag_name").GetString() ?? "";
+            var name = release.TryGetProperty("name", out var n) ? n.GetString() ?? tag : tag;
+            DateTimeOffset? published = release.TryGetProperty("published_at", out var p)
+                                        && p.GetString() is { } ps
+                                        && DateTimeOffset.TryParse(ps, out var dt)
+                ? dt
+                : null;
+            var body = release.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "";
+            var url = release.TryGetProperty("html_url", out var h) ? h.GetString() ?? "" : "";
+
+            list.Add(new ReleaseNote(tag, name, published, body, url));
+        }
+
+        return list;
     }
 
     /// <summary>Kurulum paketini indirir; dosya yolunu döner.</summary>
