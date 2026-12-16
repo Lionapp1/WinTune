@@ -15,8 +15,9 @@ Yerel, **offline**, açık kaynaklı Windows kişiselleştirme ve otomasyon merk
 - Hoş geldin ekranı: Kişiselleştirme, Mağaza, Yenilikler ve Ayarlar'a hızlı erişim kartları
 - Sistem özeti (Windows sürümü, uygulama sürümü)
 
-### Kişiselleştirme
-(Şu an arayüzde gizli; kod olarak duruyor, istenirse tek hamlede geri açılır.)
+## Kişiselleştirme
+- Uygulama arayüzünden kaldırıldı; kod olarak duruyor, ileride tek bir butonla geri açılabilir.
+- Tema, görev çubuğu, dock, duvar kağıdı ve dosya Gezginı ayarları yine de SystemService üzerinden programatik olarak değiştirilebilir.
 - **Görünüm**: koyu/açık tema · vurgu rengi (8 hazır renk veya özel hex)
 - **Masaüstü**: duvar kağıdı seç/uygula · masaüstü simgelerini gizle · klasör ikonu (Mavi, Mor, Yeşil, Turuncu; geri alma destekli)
 - **Dock / Görev Çubuğu**: gizle/göster · otomatik gizle · hizalama (sol/orta) · **dock görünümü** (Varsayılan, Şeffaf, Akrilik, Blur) · saatte saniye · widget ve görev görünümü düğmeleri · arama kutusu modu · Explorer'ı yeniden başlat · ikon önbelleğini yenile

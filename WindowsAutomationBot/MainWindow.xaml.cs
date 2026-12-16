@@ -92,7 +92,7 @@ public sealed partial class MainWindow : Window
 
     private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
-        if (HomePanel is null || PersonalizationPanel is null || SettingsPanel is null
+        if (HomePanel is null || SettingsPanel is null
             || StorePanel is null || NewsPanel is null)
             return;
 
@@ -104,7 +104,6 @@ public sealed partial class MainWindow : Window
     private void ShowPage(string page)
     {
         HomePanel.Visibility = page == "home" ? Visibility.Visible : Visibility.Collapsed;
-        PersonalizationPanel.Visibility = page == "personal" ? Visibility.Visible : Visibility.Collapsed;
         StorePanel.Visibility = page == "store" ? Visibility.Visible : Visibility.Collapsed;
         NewsPanel.Visibility = page == "news" ? Visibility.Visible : Visibility.Collapsed;
         SettingsPanel.Visibility = page == "settings" ? Visibility.Visible : Visibility.Collapsed;
@@ -119,13 +118,6 @@ public sealed partial class MainWindow : Window
     {
         if (sender is not FrameworkElement { Tag: string tag })
             return;
-
-        if (tag == "personal")
-        {
-            Nav.SelectedItem = null;
-            ShowPage("personal");
-            return;
-        }
 
         var item = Nav.MenuItems.Concat(Nav.FooterMenuItems)
             .OfType<NavigationViewItem>()
@@ -151,8 +143,6 @@ public sealed partial class MainWindow : Window
         try
         {
             DarkThemeSwitch.IsOn = SystemService.IsDarkTheme();
-            WallpaperBox.Text = SystemService.GetWallpaper();
-            DesktopIconsSwitch.IsOn = SystemService.GetDesktopIconsHidden();
             TaskbarHiddenSwitch.IsOn = !SystemService.IsTaskbarVisible();
             TaskbarAutoHideSwitch.IsOn = SystemService.IsTaskbarAutoHide();
             TaskbarAlignCombo.SelectedIndex = SystemService.IsTaskbarCentered() ? 1 : 0;
