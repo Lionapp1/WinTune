@@ -17,6 +17,11 @@ public class CommandParser
         Register(new GrabCommand());
         Register(new PasteCommand());
         Register(new FocusCommand());
+        Register(new WallpaperCommand());
+        Register(new ThemeCommand());
+        Register(new AccentCommand());
+        Register(new TaskbarCommand());
+        Register(new StartupCommand());
         Register(new ScreenshotCommand());
         Register(new OcrCommand());
         Register(new WatchCommand());

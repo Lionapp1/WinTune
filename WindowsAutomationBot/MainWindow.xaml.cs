@@ -36,6 +36,15 @@ public sealed partial class MainWindow : Window
         _dispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1100, 720));
 
+        try
+        {
+            AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico"));
+        }
+        catch
+        {
+            // Pencere ikonu ayarlanamazsa exe'nin gömülü ikonu kullanılır.
+        }
+
         SystemBackdrop = MicaController.IsSupported()
             ? new MicaBackdrop()
             : new DesktopAcrylicBackdrop();

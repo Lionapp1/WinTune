@@ -23,6 +23,11 @@ Yerel, **offline**, açık kaynaklı Windows otomasyon asistanı.
 | `grab` | `al` | Panodaki metni hafızaya alır |
 | `paste` | `yapıştır` | Hafızadaki/panodaki metni son aktif pencereye yapıştırır |
 | `focus <başlık>` | `odakla` | Başlığı eşleşen pencereyi öne getirir |
+| `wallpaper <resim>` | `duvar` | Duvar kağıdını değiştirir (argümansız: ayarları açar) |
+| `theme <koyu\|açık>` | `tema` | Açık/koyu temayı değiştirir |
+| `accent <#RRGGBB>` | `vurgu` | Windows vurgu rengini değiştirir |
+| `taskbar <gizle\|göster>` | `dock` | Görev çubuğunu gizler/gösterir |
+| `startup <aç\|kapat>` | `başlangıç` | Windows açılışında botu başlatır |
 | `shot [dosya]` | `ekran` | Son aktif pencerenin (yoksa ekranın) görüntüsünü alır |
 | `ocr [dosya]` | `oku` | Görseldeki metni okur (Windows'un offline OCR'ı) ve panoya kopyalar |
 | `watch [on\|off]` | `izle` | Pano izlemeyi açar/kapatır |
@@ -92,22 +97,31 @@ cd WindowsAutomationBot
 
 ## Derleme (CI)
 
-`.github/workflows/build.yml` her push'ta Windows runner'da derler ve `WindowsAutomationBot-win-x64.zip` artifact'ı üretir. `v*` etiketi push'larsan aynı zip Release'e de eklenir.
+`.github/workflows/build.yml` her push'ta Windows runner'da derler ve iki artifact üretir:
+
+- `WindowsAutomationBot-win-x64.zip` — taşınabilir exe + gerekli dosyalar
+- `WindowsAutomationBot-Setup.exe` — Inno Setup kurulumu (başlat menüsü, masaüstü kısayolu ve kaldırma desteğiyle)
+
+`v*` etiketi push'larsan ikisi de Release'e eklenir. Kurulum için `Setup.exe`'yi çalıştırmak yeterlidir.
 
 ## Proje Yapısı
 
 ```
 WindowsAutomationBot/
 ├── .github/workflows/build.yml
+├── installer/WindowsAutomationBot.iss
 ├── WindowsAutomationBot.sln
 └── WindowsAutomationBot/
     ├── App.xaml / App.xaml.cs
     ├── MainWindow.xaml / MainWindow.xaml.cs
+    ├── Assets/app.ico, appicon.png
     ├── Commands/
     │   ├── ICommand.cs / CommandParser.cs / HelpCommand.cs
     │   ├── OpenAppCommand.cs / TypeTextCommand.cs
     │   ├── CopyCommand.cs / ClipCommand.cs / GrabCommand.cs / PasteCommand.cs
     │   ├── KeyCommand.cs / FocusCommand.cs / WaitCommand.cs
+    │   ├── WallpaperCommand.cs / ThemeCommand.cs / AccentCommand.cs
+    │   ├── TaskbarCommand.cs / StartupCommand.cs
     │   ├── ScreenshotCommand.cs / OcrCommand.cs / WatchCommand.cs
     │   └── ShareCommand.cs / RunScriptCommand.cs
     └── Services/
@@ -115,6 +129,7 @@ WindowsAutomationBot/
         ├── InputService.cs
         ├── OcrService.cs
         ├── ScreenCaptureService.cs
+        ├── SystemService.cs
         └── WindowService.cs
 ```
 
