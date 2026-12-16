@@ -5,6 +5,7 @@ Yerel, **offline**, açık kaynaklı Windows otomasyon asistanı.
 - **Sadece Windows** (WinUI 3 / Windows App SDK)
 - **AI yok**, **internet gerekmez** (X/Threads paylaşımı tarayıcı açar)
 - Komutlar kural tabanlıdır (basit komut ayrıştırıcı)
+- Sohbet benzeri modern arayüz (Mica/Acrylic arka plan, komut geçmişi, hızlı eylemler)
 - Herkes kullanabilir, açık kaynak (MIT)
 
 > ⚠️ Bu araç aktif pencereye yazı yazabilir, tuş gönderebilir ve uygulama açabilir. Sadece güvendiğiniz komutları çalıştırın.
