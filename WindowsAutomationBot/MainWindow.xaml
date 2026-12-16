@@ -20,299 +20,218 @@
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
         </Grid>
 
-        <NavigationView x:Name="Nav" Grid.Row="1"
-                        PaneDisplayMode="Top"
-                        IsBackButtonVisible="Collapsed"
-                        IsSettingsVisible="False"
-                        AlwaysShowHeader="False"
-                        SelectionChanged="Nav_SelectionChanged">
+        <Grid Grid.Row="1" Margin="24,8,24,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-            <NavigationView.MenuItems>
-                <NavigationViewItem Content="Bot" Tag="bot" IsSelected="True">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8BD;"/>
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="Kişiselleştirme" Tag="personal">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE790;"/>
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-            </NavigationView.MenuItems>
+            <!-- Başlık -->
+            <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,12">
+                <TextBlock Text="Kişiselleştirme" FontSize="26" FontWeight="SemiBold"/>
+                <TextBlock Text="Tema, renk, masaüstü, dock düzeni, ikonlar ve daha fazlası — tek yerden."
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            </StackPanel>
 
-            <Grid>
-                <!-- ================= BOT ================= -->
-                <Grid x:Name="BotPanel" Margin="24,8,24,0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+            <!-- Ayar kartları -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="12" Padding="0,0,12,0">
 
-                    <!-- İçerik: sohbet + tarayıcı -->
-                    <Grid Grid.Row="0" ColumnSpacing="10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="360"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                    <!-- Görünüm -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Görünüm" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="Windows teması ve vurgu rengi."
+                                       FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
-                        <Border x:Name="ChatArea" Grid.Column="0"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1" CornerRadius="12"
-                                RightTapped="ChatArea_RightTapped">
-                            <ScrollViewer x:Name="OutputScrollViewer" Padding="10">
-                                <StackPanel x:Name="MessagesPanel" Spacing="2"/>
-                            </ScrollViewer>
-                        </Border>
+                            <ToggleSwitch x:Name="DarkThemeSwitch" Header="Koyu tema"
+                                          OnContent="Koyu" OffContent="Açık"
+                                          Toggled="DarkThemeSwitch_Toggled"/>
 
-                        <Grid Grid.Column="1" RowSpacing="6">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
+                            <TextBlock Text="Vurgu rengi" Margin="0,4,0,0"/>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Button Tag="#2563EB" Click="AccentPreset_Click" Width="28" Height="28"
+                                        CornerRadius="14" Padding="0" BorderThickness="0" Background="#2563EB"
+                                        ToolTipService.ToolTip="#2563EB"/>
+                                <Button Tag="#7C3AED" Click="AccentPreset_Click" Width="28" Height="28"
+                                        CornerRadius="14" Padding="0" BorderThickness="0" Background="#7C3AED"
+                                        ToolTipService.ToolTip="#7C3AED"/>
+                                <Button Tag="#16A34A" Click="AccentPreset_Click" Width="28" Height="28"
+                                        CornerRadius="14" Padding="0" BorderThickness="0" Background="#16A34A"
+                                        ToolTipService.ToolTip="#16A34A"/>
+                                <Button Tag="#EA580C" Click="AccentPreset_Click" Width="28" Height="28"
+                                        CornerRadius="14" Padding="0" BorderThickness="0" Background="#EA580C"
+                                        ToolTipService.ToolTip="#EA580C"/>
+                                <Button Tag="#DB2777" Click="AccentPreset_Click" Width="28" Height="28"
+                                        CornerRadius="14" Padding="0" BorderThickness="0" Background="#DB2777"
+                                        ToolTipService.ToolTip="#DB2777"/>
+                                <Button Tag="#DC2626" Click="AccentPreset_Click" Width="28" Height="28"
+                                        CornerRadius="14" Padding="0" BorderThickness="0" Background="#DC2626"
+                                        ToolTipService.ToolTip="#DC2626"/>
+                                <Button Tag="#0891B2" Click="AccentPreset_Click" Width="28" Height="28"
+                                        CornerRadius="14" Padding="0" BorderThickness="0" Background="#0891B2"
+                                        ToolTipService.ToolTip="#0891B2"/>
+                                <Button Tag="#6B7280" Click="AccentPreset_Click" Width="28" Height="28"
+                                        CornerRadius="14" Padding="0" BorderThickness="0" Background="#6B7280"
+                                        ToolTipService.ToolTip="#6B7280"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBox x:Name="AccentHexBox" PlaceholderText="#2563EB" Width="120"/>
+                                <Button Content="Vurguyu uygula" Click="AccentApply_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
 
-                            <Grid Grid.Row="0" ColumnSpacing="4">
+                    <!-- Masaüstü -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Masaüstü" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="Duvar kağıdı, masaüstü simgeleri ve klasör ikonları."
+                                       FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                            <Grid ColumnSpacing="8">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-
-                                <Button Grid.Column="0" Click="Back_Click" Padding="8" ToolTipService.ToolTip="Geri">
-                                    <FontIcon Glyph="&#xE72B;" FontSize="12"/>
-                                </Button>
-                                <Button Grid.Column="1" Click="Forward_Click" Padding="8" ToolTipService.ToolTip="İleri">
-                                    <FontIcon Glyph="&#xE72A;" FontSize="12"/>
-                                </Button>
-                                <Button Grid.Column="2" Click="Reload_Click" Padding="8" ToolTipService.ToolTip="Yenile">
-                                    <FontIcon Glyph="&#xE72C;" FontSize="12"/>
-                                </Button>
-                                <Button Grid.Column="3" Click="Home_Click" Padding="8" ToolTipService.ToolTip="Google'a dön">
-                                    <FontIcon Glyph="&#xE80F;" FontSize="12"/>
-                                </Button>
-                                <TextBox x:Name="AddressBox" Grid.Column="4" PlaceholderText="Adres veya arama..."
-                                         KeyDown="AddressBox_KeyDown"/>
-                                <Button Grid.Column="5" Click="Go_Click" Padding="10,6" ToolTipService.ToolTip="Git">
-                                    <FontIcon Glyph="&#xE72A;" FontSize="12"/>
-                                </Button>
+                                <TextBox x:Name="WallpaperBox" Grid.Column="0" PlaceholderText="C:\resimler\duvar.jpg"/>
+                                <Button Grid.Column="1" Content="Gözat" Click="WallpaperBrowse_Click"/>
+                                <Button Grid.Column="2" Content="Uygula" Click="WallpaperApply_Click"
+                                        Style="{StaticResource AccentButtonStyle}"/>
                             </Grid>
 
-                            <Border Grid.Row="1" BorderThickness="1" CornerRadius="8"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
-                                <WebView2 x:Name="Browser" Source="https://www.google.com"/>
-                            </Border>
-                        </Grid>
-                    </Grid>
+                            <ToggleSwitch x:Name="DesktopIconsSwitch" Header="Masaüstü simgelerini gizle"
+                                          OnContent="Gizli" OffContent="Görünür"
+                                          Toggled="DesktopIconsSwitch_Toggled"/>
 
-                    <!-- Komut girişi -->
-                    <Grid Grid.Row="1" Margin="0,12,0,6" ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="CommandTextBox" Grid.Column="0"
-                                 PlaceholderText="Komut: aç notepad, al, yapıştır, ocr, izle..."
-                                 KeyDown="CommandTextBox_KeyDown"/>
-                        <Button x:Name="SendButton" Grid.Column="1" Content="Çalıştır"
-                                Click="SendButton_Click" Style="{StaticResource AccentButtonStyle}"/>
-                    </Grid>
+                            <TextBlock Text="Klasör ikonu" Margin="0,4,0,0"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ComboBox x:Name="FolderIconCombo" MinWidth="140" SelectedIndex="0">
+                                    <ComboBoxItem Content="Mavi"/>
+                                    <ComboBoxItem Content="Mor"/>
+                                    <ComboBoxItem Content="Yeşil"/>
+                                    <ComboBoxItem Content="Turuncu"/>
+                                </ComboBox>
+                                <Button Content="Uygula" Click="FolderIconApply_Click"
+                                        Style="{StaticResource AccentButtonStyle}"/>
+                                <Button Content="Geri al" Click="FolderIconRevert_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
 
-                    <!-- Hızlı eylemler -->
-                    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
-                        <Button Tag="al" Click="QuickAction_Click" Padding="10,4">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon Glyph="&#xE8C8;" FontSize="12"/>
-                                <TextBlock Text="Al" FontSize="12"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Tag="yapıştır" Click="QuickAction_Click" Padding="10,4">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon Glyph="&#xE77F;" FontSize="12"/>
-                                <TextBlock Text="Yapıştır" FontSize="12"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Tag="ocr" Click="QuickAction_Click" Padding="10,4">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon Glyph="&#xE721;" FontSize="12"/>
-                                <TextBlock Text="OCR" FontSize="12"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Tag="izle" Click="QuickAction_Click" Padding="10,4">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon Glyph="&#xE890;" FontSize="12"/>
-                                <TextBlock Text="İzle" FontSize="12"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Tag="ekran" Click="QuickAction_Click" Padding="10,4">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon Glyph="&#xE722;" FontSize="12"/>
-                                <TextBlock Text="Ekran" FontSize="12"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Tag="__clear" Click="QuickAction_Click" Padding="10,4">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon Glyph="&#xE74D;" FontSize="12"/>
-                                <TextBlock Text="Temizle" FontSize="12"/>
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
+                    <!-- Dock / görev çubuğu -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Dock / Görev Çubuğu" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="Gizle, ortala, şeffaflaştır; saniyeleri ve widget düğmesini yönet."
+                                       FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
-                    <!-- Alt bilgi -->
-                    <TextBlock Grid.Row="3" Margin="0,4,0,16" FontSize="12"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"
-                               Text="Enter: çalıştır · ↑/↓: komut geçmişi · sohbet alanında sağ tık: hızlı menü · yardım: help"/>
-                </Grid>
+                            <ToggleSwitch x:Name="TaskbarHiddenSwitch" Header="Görev çubuğunu gizle"
+                                          OnContent="Gizli" OffContent="Görünür"
+                                          Toggled="TaskbarHiddenSwitch_Toggled"/>
 
-                <!-- ================= KİŞİSELLEŞTİRME ================= -->
-                <ScrollViewer x:Name="PersonalizationPanel" Visibility="Collapsed" Margin="24,8,24,0">
-                    <StackPanel Spacing="12" Padding="0,0,0,24">
+                            <ToggleSwitch x:Name="TaskbarAutoHideSwitch" Header="Otomatik gizle"
+                                          OnContent="Açık" OffContent="Kapalı"
+                                          Toggled="TaskbarAutoHideSwitch_Toggled"/>
 
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="Kişiselleştirme" FontSize="26" FontWeight="SemiBold"/>
-                            <TextBlock Text="Tema, renk, duvar kağıdı, dock düzeni ve ikonlar — hepsi tek yerden."
+                            <ComboBox x:Name="TaskbarAlignCombo" Header="Hizalama" MinWidth="200"
+                                      SelectionChanged="TaskbarAlignCombo_SelectionChanged">
+                                <ComboBoxItem Content="Sol"/>
+                                <ComboBoxItem Content="Orta"/>
+                            </ComboBox>
+
+                            <ComboBox x:Name="DockAppearanceCombo" Header="Dock görünümü" MinWidth="200"
+                                      SelectionChanged="DockAppearanceCombo_SelectionChanged">
+                                <ComboBoxItem Content="Varsayılan"/>
+                                <ComboBoxItem Content="Şeffaf"/>
+                                <ComboBoxItem Content="Akrilik"/>
+                                <ComboBoxItem Content="Blur"/>
+                            </ComboBox>
+
+                            <ToggleSwitch x:Name="TaskbarSecondsSwitch" Header="Saatte saniyeleri göster"
+                                          OnContent="Açık" OffContent="Kapalı"
+                                          Toggled="TaskbarSecondsSwitch_Toggled"/>
+
+                            <ToggleSwitch x:Name="TaskbarWidgetsSwitch" Header="Widget düğmesi"
+                                          OnContent="Görünür" OffContent="Gizli"
+                                          Toggled="TaskbarWidgetsSwitch_Toggled"/>
+
+                            <TextBlock Text="Hizalama, saniye ve widget ayarları Explorer yeniden başlatılınca uygulanır. Dock görünümü Explorer kapanınca sıfırlanır."
+                                       FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Explorer'ı yeniden başlat" Click="RestartExplorer_Click"/>
+                                <Button Content="İkon önbelleğini yenile" Click="RefreshIconCache_Click"/>
+                                <Button Content="Görev çubuğu ayarları" Click="OpenTaskbarSettings_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Genel -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Genel" FontSize="16" FontWeight="SemiBold"/>
+
+                            <ToggleSwitch x:Name="StartupSwitch" Header="Windows açılışında başlat"
+                                          OnContent="Açık" OffContent="Kapalı"
+                                          Toggled="StartupSwitch_Toggled"/>
+
+                            <Button Content="Windows kişiselleştirme ayarlarını aç"
+                                    Click="OpenPersonalizationSettings_Click"/>
+
+                            <TextBlock x:Name="VersionText" FontSize="12"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                         </StackPanel>
+                    </Border>
 
-                        <!-- Görünüm -->
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1" CornerRadius="12" Padding="16">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Görünüm" FontSize="16" FontWeight="SemiBold"/>
-                                <TextBlock Text="Windows teması ve vurgu rengi."
-                                           FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <!-- Sıfırlama -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Sıfırlama" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="Görev çubuğu, masaüstü simgeleri, ikonlar ve başlangıç ayarlarını Windows varsayılanlarına döndürür (tema ve duvar kağıdına dokunmaz) ve Explorer'ı yeniden başlatır."
+                                       FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            <Button Content="Varsayılana dön" Click="ResetDefaults_Click"/>
+                        </StackPanel>
+                    </Border>
 
-                                <ToggleSwitch x:Name="DarkThemeSwitch" Header="Koyu tema"
-                                              OnContent="Koyu" OffContent="Açık"
-                                              Toggled="DarkThemeSwitch_Toggled"/>
+                </StackPanel>
+            </ScrollViewer>
 
-                                <TextBlock Text="Vurgu rengi" Margin="0,4,0,0"/>
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Button Tag="#2563EB" Click="AccentPreset_Click" Width="28" Height="28"
-                                            CornerRadius="14" Padding="0" BorderThickness="0" Background="#2563EB"
-                                            ToolTipService.ToolTip="#2563EB"/>
-                                    <Button Tag="#7C3AED" Click="AccentPreset_Click" Width="28" Height="28"
-                                            CornerRadius="14" Padding="0" BorderThickness="0" Background="#7C3AED"
-                                            ToolTipService.ToolTip="#7C3AED"/>
-                                    <Button Tag="#16A34A" Click="AccentPreset_Click" Width="28" Height="28"
-                                            CornerRadius="14" Padding="0" BorderThickness="0" Background="#16A34A"
-                                            ToolTipService.ToolTip="#16A34A"/>
-                                    <Button Tag="#EA580C" Click="AccentPreset_Click" Width="28" Height="28"
-                                            CornerRadius="14" Padding="0" BorderThickness="0" Background="#EA580C"
-                                            ToolTipService.ToolTip="#EA580C"/>
-                                    <Button Tag="#DB2777" Click="AccentPreset_Click" Width="28" Height="28"
-                                            CornerRadius="14" Padding="0" BorderThickness="0" Background="#DB2777"
-                                            ToolTipService.ToolTip="#DB2777"/>
-                                    <Button Tag="#DC2626" Click="AccentPreset_Click" Width="28" Height="28"
-                                            CornerRadius="14" Padding="0" BorderThickness="0" Background="#DC2626"
-                                            ToolTipService.ToolTip="#DC2626"/>
-                                    <Button Tag="#0891B2" Click="AccentPreset_Click" Width="28" Height="28"
-                                            CornerRadius="14" Padding="0" BorderThickness="0" Background="#0891B2"
-                                            ToolTipService.ToolTip="#0891B2"/>
-                                    <Button Tag="#6B7280" Click="AccentPreset_Click" Width="28" Height="28"
-                                            CornerRadius="14" Padding="0" BorderThickness="0" Background="#6B7280"
-                                            ToolTipService.ToolTip="#6B7280"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBox x:Name="AccentHexBox" PlaceholderText="#2563EB" Width="120"/>
-                                    <Button Content="Vurguyu uygula" Click="AccentApply_Click"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
+            <!-- Günlük -->
+            <Border Grid.Row="2" Margin="0,12,0,0"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="12">
+                <Grid RowSpacing="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="110"/>
+                    </Grid.RowDefinitions>
 
-                        <!-- Masaüstü -->
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1" CornerRadius="12" Padding="16">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Masaüstü" FontSize="16" FontWeight="SemiBold"/>
-                                <TextBlock Text="Duvar kağıdı ve masaüstü simgeleri."
-                                           FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <Grid Grid.Row="0">
+                        <TextBlock Text="Günlük" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                        <Button Content="Temizle" HorizontalAlignment="Right" Click="ClearLog_Click"
+                                FontSize="12" Padding="8,2"/>
+                    </Grid>
 
-                                <Grid ColumnSpacing="8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="WallpaperBox" Grid.Column="0" PlaceholderText="C:\resimler\duvar.jpg"/>
-                                    <Button Grid.Column="1" Content="Gözat" Click="WallpaperBrowse_Click"/>
-                                    <Button Grid.Column="2" Content="Uygula" Click="WallpaperApply_Click"
-                                            Style="{StaticResource AccentButtonStyle}"/>
-                                </Grid>
-
-                                <ToggleSwitch x:Name="DesktopIconsSwitch" Header="Masaüstü simgelerini gizle"
-                                              OnContent="Gizli" OffContent="Görünür"
-                                              Toggled="DesktopIconsSwitch_Toggled"/>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Dock / görev çubuğu -->
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1" CornerRadius="12" Padding="16">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Dock / Görev Çubuğu" FontSize="16" FontWeight="SemiBold"/>
-                                <TextBlock Text="Görev çubuğunu gizle, hizala, saniyeleri ve widget düğmesini aç/kapat."
-                                           FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-
-                                <ToggleSwitch x:Name="TaskbarHiddenSwitch" Header="Görev çubuğunu gizle"
-                                              OnContent="Gizli" OffContent="Görünür"
-                                              Toggled="TaskbarHiddenSwitch_Toggled"/>
-
-                                <ToggleSwitch x:Name="TaskbarAutoHideSwitch" Header="Otomatik gizle"
-                                              OnContent="Açık" OffContent="Kapalı"
-                                              Toggled="TaskbarAutoHideSwitch_Toggled"/>
-
-                                <ComboBox x:Name="TaskbarAlignCombo" Header="Hizalama" MinWidth="200"
-                                          SelectionChanged="TaskbarAlignCombo_SelectionChanged">
-                                    <ComboBoxItem Content="Sol"/>
-                                    <ComboBoxItem Content="Orta"/>
-                                </ComboBox>
-
-                                <ToggleSwitch x:Name="TaskbarSecondsSwitch" Header="Saatte saniyeleri göster"
-                                              OnContent="Açık" OffContent="Kapalı"
-                                              Toggled="TaskbarSecondsSwitch_Toggled"/>
-
-                                <ToggleSwitch x:Name="TaskbarWidgetsSwitch" Header="Widget düğmesi"
-                                              OnContent="Görünür" OffContent="Gizli"
-                                              Toggled="TaskbarWidgetsSwitch_Toggled"/>
-
-                                <TextBlock Text="Hizalama, saniye ve widget ayarları Explorer yeniden başlatılınca uygulanır."
-                                           FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Content="Explorer'ı yeniden başlat" Click="RestartExplorer_Click"/>
-                                    <Button Content="İkon önbelleğini yenile" Click="RefreshIconCache_Click"/>
-                                    <Button Content="Görev çubuğu ayarları" Click="OpenTaskbarSettings_Click"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Genel -->
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1" CornerRadius="12" Padding="16">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Genel" FontSize="16" FontWeight="SemiBold"/>
-
-                                <ToggleSwitch x:Name="StartupSwitch" Header="Windows açılışında başlat"
-                                              OnContent="Açık" OffContent="Kapalı"
-                                              Toggled="StartupSwitch_Toggled"/>
-
-                                <Button Content="Windows kişiselleştirme ayarlarını aç"
-                                        Click="OpenPersonalizationSettings_Click"/>
-                            </StackPanel>
-                        </Border>
-
-                    </StackPanel>
-                </ScrollViewer>
-            </Grid>
-        </NavigationView>
+                    <ScrollViewer x:Name="LogScrollViewer" Grid.Row="1" RightTapped="LogArea_RightTapped">
+                        <StackPanel x:Name="LogPanel" Spacing="2"/>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

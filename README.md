@@ -1,109 +1,77 @@
 # Windows Automation Bot
 
-Yerel, **offline**, açık kaynaklı Windows otomasyon asistanı.
+Yerel, **offline**, açık kaynaklı Windows kişiselleştirme ve otomasyon merkezi.
 
 - **Sadece Windows** (WinUI 3 / Windows App SDK)
-- **AI yok**, **internet gerekmez** (X/Threads paylaşımı tarayıcı açar)
-- Komutlar kural tabanlıdır (basit komut ayrıştırıcı)
-- Sohbet benzeri modern arayüz (Mica/Acrylic arka plan, komut geçmişi, hızlı eylemler, ikonlu sağ tık menüsü)
-- **Kişiselleştirme sekmesi**: tema, vurgu rengi, duvar kağıdı, dock/görev çubuğu düzeni, masaüstü simgeleri, başlangıç ayarları
-- Gömülü **WebView2 tarayıcı** (açılışta Google; adres çubuğu, geri/ileri/yenile) ve web otomasyonu el ele
+- **AI yok**, **internet gerekmez**
+- Modern arayüz: Mica/Acrylic arka plan, kart tabanlı ayar sayfası, günlük paneli
 - Herkes kullanabilir, açık kaynak (MIT)
 
-> ⚠️ Bu araç aktif pencereye yazı yazabilir, tuş gönderebilir ve uygulama açabilir. Sadece güvendiğiniz komutları çalıştırın.
+> ⚠️ Bu araç Windows ayarlarını (görev çubuğu, tema, ikonlar...) değiştirir. Değişiklikleri "Sıfırlama" kartından geri alabilirsiniz.
 
-## Komutlar
+## Neler yapabilir?
 
-| Komut | Diğer adları | Ne yapar |
-|---|---|---|
-| `open <uygulama veya url>` | `aç` | Uygulama veya URL açar |
-| `type <metin>` | `yaz` | Aktif pencereye metin yazar |
-| `key <tuş>` | `tuş` | Tuş/kısayol gönderir: `key ctrl+shift+t`, `key enter` |
-| `copy <metin>` | `kopyala` | Metni panoya kopyalar |
-| `clip` | `pano` | Panodaki metni gösterir |
-| `grab` | `al` | Panodaki metni hafızaya alır |
-| `paste` | `yapıştır` | Hafızadaki/panodaki metni son aktif pencereye yapıştırır |
-| `focus <başlık>` | `odakla` | Başlığı eşleşen pencereyi öne getirir |
-| `wallpaper <resim>` | `duvar` | Duvar kağıdını değiştirir (argümansız: ayarları açar) |
-| `theme <koyu\|açık>` | `tema` | Açık/koyu temayı değiştirir |
-| `accent <#RRGGBB>` | `vurgu` | Windows vurgu rengini değiştirir |
-| `taskbar <gizle\|göster>` | `dock` | Görev çubuğunu gizler/gösterir |
-| `startup <aç\|kapat>` | `başlangıç` | Windows açılışında botu başlatır |
-| `shot [dosya]` | `ekran` | Son aktif pencerenin (yoksa ekranın) görüntüsünü alır |
-| `ocr [dosya]` | `oku` | Görseldeki metni okur (Windows'un offline OCR'ı) ve panoya kopyalar |
-| `watch [on\|off]` | `izle` | Pano izlemeyi açar/kapatır |
-| `wait <süre>` | `bekle` | Bekler: `wait 2s`, `wait 500ms` |
-| `share <threads\|x> [metin]` | `paylaş` | Paylaşım ekranını hazırlar |
-| `run <dosya>` | `çalıştır` | Betik dosyasındaki komutları sırayla çalıştırır |
-| `help` | `yardım`, `?` | Komut listesi |
+Her şey tek sayfada, kart tabanlı arayüzle:
 
-### Akış örnekleri
+### Görünüm
+- Koyu/açık tema değiştirme
+- Vurgu rengi: 8 hazır renk veya özel hex (`#2563EB`)
 
-**Bir yerden metin alıp başka yere yapıştırma:**
-1. Hedef uygulamada metni seç, `Ctrl+C` ile kopyala.
-2. Bota dön: `al`
-3. Yapıştırmak istediğin pencereye geç (bot onu hatırlar).
-4. Bota dön: `yapıştır` → metin o pencereye yapıştırılır.
+### Masaüstü
+- Duvar kağıdı seçme (dosya seçici) veya yol girip uygulama
+- Masaüstü simgelerini gizleme/gösterme
+- **Klasör ikonu** değiştirme: Mavi, Mor, Yeşil, Turuncu modern ikon seti (geri alma destekli)
 
-**Ekrandaki önemli kısmı alma:**
-1. İçeriğin göründüğü pencereye bak (X gönderisi vb.).
-2. Bota dön: `ocr`
-3. Bot o pencerenin görüntüsünü alır, metni okur ve panoya kopyalar.
-4. İstediğin yere `yapıştır`.
+### Dock / Görev Çubuğu
+- Görev çubuğunu gizle/göster
+- Otomatik gizleme
+- Hizalama: sol / orta
+- **Dock görünümü**: Varsayılan, Şeffaf, Akrilik, Blur
+- Saatte saniyeleri göster
+- Widget düğmesini aç/kapat
+- Explorer'ı yeniden başlat, ikon önbelleğini yenile, Windows görev çubuğu ayarlarını aç
 
-**X'ten Threads'e paylaşım:**
-1. X gönderisinin metnini kopyala.
-2. `share threads` → Threads açılır, metin panoda hazır.
-3. Gönderi kutusuna yapıştır ve paylaş.
+### Genel
+- Windows açılışında başlatma
+- Windows kişiselleştirme ayarlarına kısayol
+- Sürüm bilgisi
 
-> Not: Threads'e tam otomatik gönderim; web arayüzü otomasyonu kırılgan olduğu ve Threads API anahtarı gerektirdiği için kasıtlı olarak yarı otomatik bırakıldı.
+### Sıfırlama
+- Görev çubuğu, masaüstü simgeleri, ikonlar ve başlangıç ayarlarını Windows varsayılanlarına döndürür (tema ve duvar kağıdına dokunmaz) ve Explorer'ı yeniden başlatır.
 
-### Betik dosyaları
+> Hizalama, saniye ve widget ayarları registry'ye yazılır; Explorer yeniden başlatılınca uygulanır. Dock şeffaflığı Explorer kapanınca sıfırlanır.
 
-`run` ile satır satır komut çalıştırabilirsin. Boş satırlar ve `#` ile başlayan satırlar yorumdur:
+## Kurulum
 
-```
-# örnek.txt
-open notepad
-wait 2s
-type Merhaba dünya
-key ctrl+a
-copy her şey seçildi
-```
+### Kurulum paketi (önerilen)
 
-Kullanım: `run örnek.txt` (boşluk içeren yol için tırnak: `run "C:\betikler\örnek.txt"`)
+Actions → son başarılı çalışma → **WindowsAutomationBot-Setup** artifact'ını indirip `Setup.exe`'yi çalıştırın. Başlat menüsü ve masaüstü kısayolu, kaldırma desteğiyle gelir.
 
-## Gereksinimler
+### Taşınabilir
+
+**WindowsAutomationBot-win-x64** zip'ini indirip `WindowsAutomationBot.exe`'yi çalıştırın.
+
+### Kaynaktan
 
 - Windows 10 (17763+) veya Windows 11
 - [Visual Studio 2022](https://visualstudio.microsoft.com/) (".NET desktop development" ve "Windows application development" iş yükleri)
-- Windows App SDK / WinUI 3 desteği
 - WebView2 Runtime (Windows 11'de ve güncel Windows 10'larda Edge ile birlikte hazırdır)
-- OCR için Windows dil paketleri (Türkçe/İngilizce; genelde hazırdır)
-
-## Kurulum ve Çalıştırma
-
-1. Bu depoyu klonlayın:
 
 ```
 git clone https://github.com/Lionapp1/WindowsAutomationBot.git
 cd WindowsAutomationBot
 ```
 
-2. `WindowsAutomationBot.sln` dosyasını Visual Studio 2022 ile açın.
-
-3. NuGet paketlerinin geri yüklenmesini bekleyin.
-
-4. Hedef olarak `x64` seçin ve **F5** ile çalıştırın.
+`WindowsAutomationBot.sln` dosyasını Visual Studio ile açın, `x64` hedefini seçin ve F5.
 
 ## Derleme (CI)
 
 `.github/workflows/build.yml` her push'ta Windows runner'da derler ve iki artifact üretir:
 
 - `WindowsAutomationBot-win-x64.zip` — taşınabilir exe + gerekli dosyalar
-- `WindowsAutomationBot-Setup.exe` — Inno Setup kurulumu (başlat menüsü, masaüstü kısayolu ve kaldırma desteğiyle)
+- `WindowsAutomationBot-Setup.exe` — Inno Setup kurulumu (Türkçe, kısayollar ve kaldırma desteğiyle)
 
-`v*` etiketi push'larsan ikisi de Release'e eklenir. Kurulum için `Setup.exe`'yi çalıştırmak yeterlidir.
+`v*` etiketi push'larsan ikisi de Release'e eklenir.
 
 ## Proje Yapısı
 
@@ -114,37 +82,29 @@ WindowsAutomationBot/
 ├── WindowsAutomationBot.sln
 └── WindowsAutomationBot/
     ├── App.xaml / App.xaml.cs
-    ├── MainWindow.xaml / MainWindow.xaml.cs
-    ├── Assets/app.ico, appicon.png
-    ├── Commands/
-    │   ├── ICommand.cs / CommandParser.cs / HelpCommand.cs
-    │   ├── OpenAppCommand.cs / TypeTextCommand.cs
-    │   ├── CopyCommand.cs / ClipCommand.cs / GrabCommand.cs / PasteCommand.cs
-    │   ├── KeyCommand.cs / FocusCommand.cs / WaitCommand.cs
-    │   ├── WallpaperCommand.cs / ThemeCommand.cs / AccentCommand.cs
-    │   ├── TaskbarCommand.cs / StartupCommand.cs
-    │   ├── ScreenshotCommand.cs / OcrCommand.cs / WatchCommand.cs
-    │   └── ShareCommand.cs / RunScriptCommand.cs
+    ├── MainWindow.xaml / MainWindow.xaml.cs   (kişiselleştirme arayüzü)
+    ├── Assets/
+    │   ├── app.ico, appicon.png
+    │   └── icons/folder-*.ico                 (klasör ikon seti)
+    ├── Commands/                             (komut motoru; arayüzde şimdilik gizli)
     └── Services/
+        ├── SystemService.cs                  (tema, dock, ikon, sıfırlama...)
         ├── ClipboardService.cs
         ├── InputService.cs
         ├── OcrService.cs
         ├── ScreenCaptureService.cs
-        ├── SystemService.cs
         └── WindowService.cs
 ```
 
-## Yeni Komut Ekleme
+## Komut motoru
 
-1. `Commands/` altında `ICommand` arayüzünü uygulayan yeni bir sınıf oluşturun.
-2. `CommandParser.cs` içindeki `Register(...)` listesine ekleyin.
+Kod tabanında `open`, `type`, `al`, `yapıştır`, `ocr`, `izle`, `paylaş`, `çalıştır` gibi komutlar duruyor. Arayüz şu an kişiselleştirmeye odaklı; komut paneli ileride yeniden görünür hale getirilebilir.
 
 ## Güvenlik Notları
 
-- Bu proje klavye/fare otomasyonu yapar; kötüye kullanılabilir. Komutları genişletirken dikkatli olun.
-- Varsayılan `open` komutu yol içeren girdileri (`\`, `/`, `..`) reddeder; URL'ler ayrıca ele alınır.
-- `paste`, `al` ve `ocr` panodaki/pencere içeriğindeki verilerle çalışır; hassas verilerle kullanırken dikkat edin.
-- Bir güvenlik açığı bulursanız lütfen bunu herkese açık bir issue olarak paylaşmadan önce özel olarak bildirin.
+- Bu proje sistem ayarlarını değiştirir; yaptığı değişiklikleri geri almak için Sıfırlama kartını kullanın.
+- Klasör ikonu ve görev çubuğu değişiklikleri kullanıcı hesabına (HKCU) yazılır, yönetici izni gerektirmez.
+- Bir güvenlik açığı bulursanız lütfen herkese açık issue yerine özel olarak bildirin.
 
 ## Lisans
 

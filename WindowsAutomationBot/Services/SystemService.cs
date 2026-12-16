@@ -178,6 +178,116 @@ public static class SystemService
         process?.WaitForExit(5000);
     }
 
+    // ---------- Dock görünümü (şeffaflık) ----------
+
+    public enum DockAppearance
+    {
+        Default = 0,
+        Transparent = 1,
+        Acrylic = 2,
+        Blur = 3
+    }
+
+    /// <summary>Görev çubuğuna şeffaflık / akrilik / blur uygular.</summary>
+    public static bool SetDockAppearance(DockAppearance appearance)
+    {
+        var hwnd = FindWindow("Shell_TrayWnd", null);
+        if (hwnd == IntPtr.Zero)
+            return false;
+
+        var policy = appearance switch
+        {
+            DockAppearance.Transparent => new AccentPolicy
+            {
+                AccentState = AccentState.EnableGradient,
+                GradientColor = 0x01000000
+            },
+            DockAppearance.Acrylic => new AccentPolicy
+            {
+                AccentState = AccentState.EnableAcrylicBlurBehind,
+                GradientColor = unchecked((int)0xCC000000)
+            },
+            DockAppearance.Blur => new AccentPolicy
+            {
+                AccentState = AccentState.EnableBlurBehind
+            },
+            _ => new AccentPolicy { AccentState = AccentState.Disabled }
+        };
+
+        var ok = ApplyAccent(hwnd, policy);
+
+        var secondary = IntPtr.Zero;
+        while ((secondary = FindWindowEx(IntPtr.Zero, secondary, "Shell_SecondaryTrayWnd", null)) != IntPtr.Zero)
+            ApplyAccent(secondary, policy);
+
+        return ok;
+    }
+
+    private static bool ApplyAccent(IntPtr hwnd, AccentPolicy policy)
+    {
+        var size = Marshal.SizeOf<AccentPolicy>();
+        var ptr = Marshal.AllocHGlobal(size);
+        try
+        {
+            Marshal.StructureToPtr(policy, ptr, false);
+            var data = new WindowCompositionAttributeData
+            {
+                Attribute = WCA_ACCENT_POLICY,
+                Data = ptr,
+                SizeOfData = size
+            };
+            return SetWindowCompositionAttribute(hwnd, ref data) != 0;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(ptr);
+        }
+    }
+
+    // ---------- Klasör ikonu ----------
+
+    public static void ApplyFolderIcon(string iconPath)
+    {
+        if (!File.Exists(iconPath))
+            throw new FileNotFoundException("İkon dosyası bulunamadı.", iconPath);
+
+        var dir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "WindowsAutomationBot");
+        Directory.CreateDirectory(dir);
+        var target = Path.Combine(dir, "folder.ico");
+        File.Copy(iconPath, target, overwrite: true);
+
+        using var key = Registry.CurrentUser.CreateSubKey(
+                            @"Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons")
+                        ?? throw new InvalidOperationException("Shell Icons anahtarı oluşturulamadı.");
+        key.SetValue("3", target);
+        key.SetValue("4", target);
+    }
+
+    public static void RevertFolderIcon()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(
+            @"Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons", writable: true);
+        key?.DeleteValue("3", throwOnMissingValue: false);
+        key?.DeleteValue("4", throwOnMissingValue: false);
+    }
+
+    // ---------- Varsayılana dönüş ----------
+
+    public static void ResetToDefaults()
+    {
+        SetTaskbarVisible(true);
+        SetTaskbarAutoHide(false);
+        SetTaskbarAlignment(true); // orta
+        SetShowSeconds(false);
+        SetWidgetsButton(true);
+        SetDesktopIconsHidden(false);
+        SetDockAppearance(DockAppearance.Default);
+        RevertFolderIcon();
+        SetStartup(false);
+    }
+
     // ---------- Başlangıçta çalıştırma ----------
 
     public static bool IsStartupEnabled()
@@ -244,4 +354,36 @@ public static class SystemService
 
     [DllImport("user32.dll")]
     private static extern bool IsWindowVisible(IntPtr hWnd);
+
+    private const int WCA_ACCENT_POLICY = 19;
+
+    private enum AccentState
+    {
+        Disabled = 0,
+        EnableGradient = 1,
+        EnableTransparentGradient = 2,
+        EnableBlurBehind = 3,
+        EnableAcrylicBlurBehind = 4,
+        EnableHostBackdrop = 5
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct AccentPolicy
+    {
+        public AccentState AccentState;
+        public int AccentFlags;
+        public int GradientColor;
+        public int AnimationId;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowCompositionAttributeData
+    {
+        public int Attribute;
+        public IntPtr Data;
+        public int SizeOfData;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern int SetWindowCompositionAttribute(IntPtr hwnd, ref WindowCompositionAttributeData data);
 }
