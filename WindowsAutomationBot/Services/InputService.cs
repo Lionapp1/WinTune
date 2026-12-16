@@ -41,13 +41,13 @@ public static class InputService
         {
             var c = n[0];
             if (c is >= 'a' and <= 'z')
-                return (VirtualKeyCode)((int)VirtualKeyCode.A + (c - 'a'));
+                return (VirtualKeyCode)(int)char.ToUpperInvariant(c);
             if (c is >= '0' and <= '9')
-                return (VirtualKeyCode)((int)VirtualKeyCode.VK_0 + (c - '0'));
+                return (VirtualKeyCode)(int)c;
         }
 
         if (n.Length > 1 && n[0] == 'f' && int.TryParse(n[1..], out var fn) && fn is >= 1 and <= 24)
-            return (VirtualKeyCode)((int)VirtualKeyCode.F1 + (fn - 1));
+            return (VirtualKeyCode)(0x70 + fn - 1);
 
         return n switch
         {

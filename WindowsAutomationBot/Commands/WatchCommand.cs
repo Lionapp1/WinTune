@@ -44,7 +44,7 @@ public class WatchCommand : ICommand
         return Task.FromResult(CommandResult.Ok("Pano izleme zaten açık."));
     }
 
-    private void OnClipboardChanged(object sender, object e)
+    private void OnClipboardChanged(object? sender, object e)
     {
         _dispatcher?.TryEnqueue(async () =>
         {
