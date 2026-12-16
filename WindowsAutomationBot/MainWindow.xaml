@@ -87,27 +87,14 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
 
-                                <Button Grid.Row="0" Grid.Column="0" Tag="personal" Click="HomeTile_Click"
-                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                        Padding="16" CornerRadius="12">
-                                    <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <FontIcon Glyph="&#xE790;" FontSize="20"/>
-                                        <StackPanel Spacing="2">
-                                            <TextBlock Text="Kişiselleştirme" FontWeight="SemiBold"/>
-                                            <TextBlock Text="Tema, dock, masaüstü ve ikonlar" FontSize="12"
-                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Button>
-
-                                <Button Grid.Row="0" Grid.Column="1" Tag="store" Click="HomeTile_Click"
+                                <Button Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Tag="store" Click="HomeTile_Click"
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                         Padding="16" CornerRadius="12">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
                                         <FontIcon Glyph="&#xE719;" FontSize="20"/>
                                         <StackPanel Spacing="2">
                                             <TextBlock Text="Mağaza" FontWeight="SemiBold"/>
-                                            <TextBlock Text="winget ile uygulama kur" FontSize="12"
+                                            <TextBlock Text="winget ile uygulama kur / kaldır" FontSize="12"
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                         </StackPanel>
                                     </StackPanel>
@@ -397,8 +384,13 @@
                                     <Grid>
                                         <TextBlock x:Name="VersionText" VerticalAlignment="Center" FontSize="12"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                                        <Button x:Name="CheckUpdatesButton" Content="Güncellemeleri denetle"
-                                                HorizontalAlignment="Right" Click="CheckUpdates_Click"/>
+                                        <Button x:Name="CheckUpdatesButton"
+                                                HorizontalAlignment="Right" Click="CheckUpdates_Click">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <FontIcon Glyph="&#xE72C;" FontSize="12"/>
+                                                <TextBlock Text="Güncellemeleri denetle"/>
+                                            </StackPanel>
+                                        </Button>
                                     </Grid>
 
                                     <InfoBar x:Name="UpdateBar" IsOpen="False" Severity="Informational"
@@ -407,9 +399,14 @@
                                             <StackPanel Spacing="8" Margin="0,4,0,0">
                                                 <ProgressBar x:Name="UpdateProgress" Visibility="Collapsed"
                                                              Maximum="100"/>
-                                                <Button x:Name="InstallUpdateButton" Content="İndir ve kur"
+                                                <Button x:Name="InstallUpdateButton"
                                                         Click="InstallUpdate_Click"
-                                                        Style="{StaticResource AccentButtonStyle}"/>
+                                                        Style="{StaticResource AccentButtonStyle}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <FontIcon Glyph="&#xE896;" FontSize="12"/>
+                                                        <TextBlock Text="İndir ve kur"/>
+                                                    </StackPanel>
+                                                </Button>
                                             </StackPanel>
                                         </InfoBar.Content>
                                     </InfoBar>
@@ -432,8 +429,12 @@
                                                   OnContent="Açık" OffContent="Kapalı"
                                                   Toggled="StartupSwitch_Toggled"/>
 
-                                    <Button Content="Windows kişiselleştirme ayarlarını aç"
-                                            Click="OpenPersonalizationSettings_Click"/>
+                                    <Button Click="OpenPersonalizationSettings_Click">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <FontIcon Glyph="&#xE713;" FontSize="12"/>
+                                            <TextBlock Text="Windows kişiselleştirme ayarlarını aç"/>
+                                        </StackPanel>
+                                    </Button>
                                 </StackPanel>
                             </Border>
 
@@ -449,7 +450,12 @@
                                     <TextBlock Text="Görev çubuğu, masaüstü simgeleri, ikonlar ve başlangıç ayarlarını Windows varsayılanlarına döndürür (tema ve duvar kağıdına dokunmaz) ve Explorer'ı yeniden başlatır."
                                                FontSize="12" TextWrapping="Wrap"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                                    <Button Content="Varsayılana dön" Click="ResetDefaults_Click"/>
+                                    <Button Click="ResetDefaults_Click">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <FontIcon Glyph="&#xE7A7;" FontSize="12"/>
+                                            <TextBlock Text="Varsayılana dön"/>
+                                        </StackPanel>
+                                    </Button>
                                 </StackPanel>
                             </Border>
 
@@ -487,9 +493,9 @@
                             <TextBlock x:Name="WingetNote" FontSize="12" TextWrapping="Wrap"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
-                            <TextBox x:Name="StoreSearchBox" PlaceholderText="Uygulama ara..."
-                                     TextChanged="StoreSearchBox_TextChanged"/>
-
+                            <AutoSuggestBox x:Name="StoreSearchBox" PlaceholderText="Uygulama ara..."
+                                            QueryIcon="Find"
+                                            TextChanged="StoreSearchBox_TextChanged"/>
                             <StackPanel x:Name="StoreList" Spacing="8"/>
                         </StackPanel>
                     </ScrollViewer>
@@ -506,7 +512,12 @@
                             <Grid>
                                 <TextBlock x:Name="NewsVersionText" VerticalAlignment="Center" FontSize="12"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                                <Button Content="Yenile" HorizontalAlignment="Right" Click="RefreshNews_Click"/>
+                                <Button HorizontalAlignment="Right" Click="RefreshNews_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE72C;" FontSize="12"/>
+                                        <TextBlock Text="Yenile"/>
+                                    </StackPanel>
+                                </Button>
                             </Grid>
 
                             <TextBlock x:Name="NewsStatus" FontSize="12" TextWrapping="Wrap"

@@ -16,7 +16,7 @@ Yerel, **offline**, açık kaynaklı Windows kişiselleştirme ve otomasyon merk
 - Sistem özeti (Windows sürümü, uygulama sürümü)
 
 ### Kişiselleştirme
-(Giriş sayfasından erişilir)
+(Şu an arayüzde gizli; kod olarak duruyor, istenirse tek hamlede geri açılır.)
 - **Görünüm**: koyu/açık tema · vurgu rengi (8 hazır renk veya özel hex)
 - **Masaüstü**: duvar kağıdı seç/uygula · masaüstü simgelerini gizle · klasör ikonu (Mavi, Mor, Yeşil, Turuncu; geri alma destekli)
 - **Dock / Görev Çubuğu**: gizle/göster · otomatik gizle · hizalama (sol/orta) · **dock görünümü** (Varsayılan, Şeffaf, Akrilik, Blur) · saatte saniye · widget ve görev görünümü düğmeleri · arama kutusu modu · Explorer'ı yeniden başlat · ikon önbelleğini yenile

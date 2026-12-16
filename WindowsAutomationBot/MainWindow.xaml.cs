@@ -789,8 +789,11 @@ public sealed partial class MainWindow : Window
         output.Text = text;
     }
 
-    private void StoreSearchBox_TextChanged(object sender, TextChangedEventArgs e) =>
-        BuildStoreList(StoreSearchBox.Text?.Trim() ?? "");
+    private void StoreSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
+            BuildStoreList(sender.Text?.Trim() ?? "");
+    }
 
     private async void UninstallApp_Click(object sender, RoutedEventArgs e)
     {
@@ -875,6 +878,14 @@ public sealed partial class MainWindow : Window
                         TextWrapping = TextWrapping.Wrap,
                         Foreground = secondary,
                         IsTextSelectionEnabled = true
+                    });
+
+                if (!string.IsNullOrEmpty(release.Url) && Uri.TryCreate(release.Url, UriKind.Absolute, out var releaseUri))
+                    stack.Children.Add(new HyperlinkButton
+                    {
+                        Content = "GitHub'da aç",
+                        NavigateUri = releaseUri,
+                        FontSize = 12
                     });
 
                 ReleasesList.Children.Add(new Border
