@@ -89,7 +89,6 @@ public static class StoreService
     }
 
     private static readonly Regex Ansi = new(@"\x1B\[[0-9;?]*[a-zA-Z]", RegexOptions.Compiled);
- = new(@"\x1B\[[0-9;?]*[a-zA-Z]", RegexOptions.Compiled);
 
     private static string? Clean(string? line)
     {
