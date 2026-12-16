@@ -4,12 +4,12 @@ Yerel, **offline**, açık kaynaklı Windows kişiselleştirme ve otomasyon merk
 
 - **Sadece Windows** (WinUI 3 / Windows App SDK) — Windows 10 ve 11
 - **AI yok**, temel özellikler internet gerektirmez (yalnızca güncelleme denetimi internete çıkar)
-- Modern arayüz: Mica/Acrylic arka plan, açılıp kapanabilen sol menü (sidebar), kart tabanlı ayarlar, durum çubuğu
+- Modern arayüz: Mica/Acrylic arka plan, ikon rayı şeklinde sabit sidebar, kart tabanlı ayarlar, durum çubuğu
 - Açık kaynak (MIT)
 
 > ⚠️ Bu araç Windows ayarlarını (görev çubuğu, tema, ikonlar...) değiştirir. Değişiklikler "Sıfırlama" bölümünden geri alınabilir.
 
-## İki sekme
+## Sayfalar
 
 ### Kişiselleştirme
 - **Görünüm**: koyu/açık tema · vurgu rengi (8 hazır renk veya özel hex)
@@ -22,6 +22,11 @@ Yerel, **offline**, açık kaynaklı Windows kişiselleştirme ve otomasyon merk
 - **Genel**: Windows açılışında başlat · kişiselleştirme ayarlarına kısayol
 - **Sıfırlama**: değiştirilen ayarları Windows varsayılanına döndürür (tema ve duvar kağıdı hariç) ve Explorer'ı yeniden başlatır
 - **Hakkında**: sürüm, sistem bilgisi, GitHub bağlantısı
+
+### Mağaza
+- `winget` ile kurulabilen popüler uygulamaların seçili listesi (PowerToys, Files, TranslucentTB, Everything, 7-Zip, VLC...)
+- Tek tıkla **Kur**; kurulum çıktısı uygulamanın içinde canlı görünür
+- winget yoksa (App Installer eksikse) düğmeler otomatik devre dışı
 
 ### Otomatik güncelleme nasıl çalışır?
 Her başarılı derleme GitHub Releases'e sürüm olarak yayınlanır (`v1.0.<build>` gibi). Uygulama açılışta sessizce yeni sürümü denetler; varsa Ayarlar sekmesinde bildirim gösterir. "İndir ve kur" kurulum paketini indirip başlatır.
@@ -74,6 +79,7 @@ WindowsAutomationBot/
     │   └── icons/folder-*.ico                 (klasör ikon seti)
     └── Services/
         ├── SystemService.cs                  (tema, dock, ikon, sıfırlama...)
+        ├── StoreService.cs                   (winget kataloğu, kurulum)
         └── UpdateService.cs                  (sürüm denetimi, indirme)
 ```
 

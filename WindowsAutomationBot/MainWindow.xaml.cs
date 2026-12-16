@@ -19,6 +19,9 @@ public sealed partial class MainWindow : Window
     };
 
     private readonly IntPtr _ownHwnd;
+    private readonly Microsoft.UI.Dispatching.DispatcherQueue _dispatcher;
+    private readonly Dictionary<string, TextBlock> _storeOutputs = new();
+    private readonly Dictionary<string, Button> _storeButtons = new();
     private readonly DispatcherTimer _statusTimer = new() { Interval = TimeSpan.FromSeconds(8) };
     private bool _initializing;
     private UpdateInfo? _pendingUpdate;
@@ -47,6 +50,7 @@ public sealed partial class MainWindow : Window
             : new DesktopAcrylicBackdrop();
 
         _ownHwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        _dispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
 
         _statusTimer.Tick += (_, _) =>
         {
@@ -73,6 +77,9 @@ public sealed partial class MainWindow : Window
 
             // Sessiz güncelleme denetimi (internet yoksa sorun çıkarmaz).
             _ = CheckForUpdatesAsync(userInitiated: false);
+
+            // Mağaza listesini hazırla.
+            _ = InitStoreAsync();
         };
     }
 
@@ -84,9 +91,9 @@ public sealed partial class MainWindow : Window
             return;
 
         var tag = (args.SelectedItem as NavigationViewItem)?.Tag as string;
-        var settings = tag == "settings";
-        PersonalizationPanel.Visibility = settings ? Visibility.Collapsed : Visibility.Visible;
-        SettingsPanel.Visibility = settings ? Visibility.Visible : Visibility.Collapsed;
+        PersonalizationPanel.Visibility = tag is null or "personal" ? Visibility.Visible : Visibility.Collapsed;
+        SettingsPanel.Visibility = tag == "settings" ? Visibility.Visible : Visibility.Collapsed;
+        StorePanel.Visibility = tag == "store" ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ---------- Ayarları yükle ----------
@@ -573,6 +580,154 @@ public sealed partial class MainWindow : Window
         {
             ShowStatus($"Ayarlar sıfırlandı ama Explorer yeniden başlatılamadı: {ex.Message}", MessageKind.Error);
         }
+    }
+
+    // ---------- Mağaza ----------
+
+    private static readonly uint[] BadgeColors =
+    {
+        0xFF2563EB, 0xFF7C3AED, 0xFF0891B2, 0xFF16A34A, 0xFFEA580C, 0xFFDB2777
+    };
+
+    private async Task InitStoreAsync()
+    {
+        BuildStoreList();
+
+        var available = await StoreService.IsWingetAvailableAsync();
+        if (available)
+        {
+            WingetNote.Text = "Kurulumlar winget üzerinden yapılır. Bazı uygulamalar yönetici izni isteyebilir.";
+            return;
+        }
+
+        WingetNote.Text = "winget bulunamadı (Microsoft Store → App Installer gerekli). Kur düğmeleri devre dışı.";
+        foreach (var button in _storeButtons.Values)
+            button.IsEnabled = false;
+    }
+
+    private void BuildStoreList()
+    {
+        StoreList.Children.Clear();
+        _storeOutputs.Clear();
+        _storeButtons.Clear();
+
+        var isDark = RootGrid.ActualTheme == ElementTheme.Dark;
+        var secondary = new SolidColorBrush(isDark ? Hex(0xFF9CA3AF) : Hex(0xFF6B7280));
+        var index = 0;
+
+        foreach (var app in StoreService.Catalog)
+        {
+            var output = new TextBlock
+            {
+                FontFamily = new FontFamily("Consolas"),
+                FontSize = 11,
+                TextWrapping = TextWrapping.Wrap,
+                Visibility = Visibility.Collapsed,
+                Foreground = secondary
+            };
+            _storeOutputs[app.WingetId] = output;
+
+            var badge = new Border
+            {
+                Width = 36,
+                Height = 36,
+                CornerRadius = new CornerRadius(10),
+                Background = new SolidColorBrush(Hex(BadgeColors[index++ % BadgeColors.Length])),
+                VerticalAlignment = VerticalAlignment.Top,
+                Child = new TextBlock
+                {
+                    Text = app.Name[..1],
+                    FontSize = 16,
+                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                    Foreground = new SolidColorBrush(Hex(0xFFFFFFFF)),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                }
+            };
+
+            var text = new StackPanel { Spacing = 2 };
+            text.Children.Add(new TextBlock
+            {
+                Text = app.Name,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
+            });
+            text.Children.Add(new TextBlock { Text = app.Description, FontSize = 12, Foreground = secondary });
+            text.Children.Add(output);
+
+            var install = new Button
+            {
+                Content = "Kur",
+                Tag = app.WingetId,
+                VerticalAlignment = VerticalAlignment.Top
+            };
+            install.Click += InstallApp_Click;
+            _storeButtons[app.WingetId] = install;
+
+            var grid = new Grid { ColumnSpacing = 12 };
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            Grid.SetColumn(badge, 0);
+            Grid.SetColumn(text, 1);
+            Grid.SetColumn(install, 2);
+            grid.Children.Add(badge);
+            grid.Children.Add(text);
+            grid.Children.Add(install);
+
+            StoreList.Children.Add(new Border
+            {
+                Background = new SolidColorBrush(isDark ? Hex(0xFF1F2937) : Hex(0xFFF9FAFB)),
+                CornerRadius = new CornerRadius(10),
+                Padding = new Thickness(12, 10, 12, 10),
+                Child = grid
+            });
+        }
+    }
+
+    private async void InstallApp_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string wingetId } button)
+            return;
+
+        button.IsEnabled = false;
+        button.Content = "Kuruluyor...";
+
+        var output = _storeOutputs.TryGetValue(wingetId, out var block) ? block : null;
+        if (output is not null)
+        {
+            output.Visibility = Visibility.Visible;
+            output.Text = string.Empty;
+        }
+
+        try
+        {
+            var exitCode = await StoreService.InstallAsync(wingetId, line =>
+                _dispatcher.TryEnqueue(() => AppendStoreOutput(output, line)));
+
+            button.Content = exitCode == 0 ? "Kuruldu" : "Tekrar dene";
+            button.IsEnabled = true;
+            ShowStatus(exitCode == 0
+                    ? $"{wingetId} kuruldu."
+                    : $"{wingetId} kurulumu bitti (çıkış kodu {exitCode}); zaten kurulu olabilir.",
+                exitCode == 0 ? MessageKind.Success : MessageKind.Error);
+        }
+        catch (Exception ex)
+        {
+            button.Content = "Tekrar dene";
+            button.IsEnabled = true;
+            ShowStatus($"Kurulum başlatılamadı: {ex.Message}", MessageKind.Error);
+        }
+    }
+
+    private static void AppendStoreOutput(TextBlock? output, string line)
+    {
+        if (output is null)
+            return;
+
+        var text = output.Text.Length == 0 ? line : output.Text + Environment.NewLine + line;
+        if (text.Length > 2000)
+            text = "…" + text[^1500..];
+        output.Text = text;
     }
 
     // ---------- Durum çubuğu ----------

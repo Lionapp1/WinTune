@@ -21,8 +21,9 @@
         </Grid>
 
         <NavigationView x:Name="Nav" Grid.Row="1"
-                        PaneDisplayMode="Left"
-                        IsPaneOpen="True"
+                        PaneDisplayMode="LeftCompact"
+                        IsPaneOpen="False"
+                        IsPaneToggleButtonVisible="False"
                         IsBackButtonVisible="Collapsed"
                         IsSettingsVisible="False"
                         AlwaysShowHeader="False"
@@ -37,6 +38,11 @@
                 <NavigationViewItem Content="Kişiselleştirme" Tag="personal" IsSelected="True">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE790;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Mağaza" Tag="store">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE719;"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
@@ -372,6 +378,22 @@
                                 </StackPanel>
                             </Border>
 
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- ================= MAĞAZA ================= -->
+                    <ScrollViewer x:Name="StorePanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="12" Padding="0,0,12,0">
+                            <StackPanel Spacing="2" Margin="0,0,0,4">
+                                <TextBlock Text="Mağaza" FontSize="26" FontWeight="SemiBold"/>
+                                <TextBlock Text="Popüler uygulamaları winget ile tek tıkla kur."
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            </StackPanel>
+
+                            <TextBlock x:Name="WingetNote" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                            <StackPanel x:Name="StoreList" Spacing="8"/>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
