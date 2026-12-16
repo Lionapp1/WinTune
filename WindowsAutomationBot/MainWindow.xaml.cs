@@ -1,6 +1,7 @@
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.System;
@@ -13,6 +14,8 @@ namespace WindowsAutomationBot;
 public sealed partial class MainWindow : Window
 {
     private enum MessageKind { User, Success, Error, Info }
+
+    private const string GoogleUrl = "https://www.google.com";
 
     private readonly CommandParser _parser = new();
     private readonly CommandContext _context;
@@ -31,7 +34,7 @@ public sealed partial class MainWindow : Window
         SetTitleBar(AppTitleBar);
 
         _dispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(940, 700));
+        AppWindow.Resize(new Windows.Graphics.SizeInt32(1100, 720));
 
         SystemBackdrop = MicaController.IsSupported()
             ? new MicaBackdrop()
@@ -51,12 +54,17 @@ public sealed partial class MainWindow : Window
         _foregroundTimer.Tick += (_, _) => WindowService.RememberForegroundIfExternal(_ownHwnd);
         _foregroundTimer.Start();
 
+        Browser.NavigationCompleted += (_, _) =>
+            AddressBox.Text = Browser.Source?.ToString() ?? string.Empty;
+
         RootGrid.Loaded += (_, _) =>
         {
             AppendMessage("Hazır. Komut bekleniyor... (yardım için: help)", MessageKind.Info);
             CommandTextBox.Focus(FocusState.Programmatic);
         };
     }
+
+    // ---------- Komut çubuğu ----------
 
     private async void SendButton_Click(object sender, RoutedEventArgs e)
     {
@@ -93,6 +101,11 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        await RunCommandTextAsync(command);
+    }
+
+    private async Task RunCommandTextAsync(string command)
+    {
         CommandTextBox.Text = command;
         await RunCommandAsync();
     }
@@ -139,6 +152,99 @@ public sealed partial class MainWindow : Window
         CommandTextBox.Text = text;
         CommandTextBox.SelectionStart = text.Length;
     }
+
+    // ---------- Sağ tık menüsü (ikonlu) ----------
+
+    private void ChatArea_RightTapped(object sender, RightTappedRoutedEventArgs e)
+    {
+        var flyout = new MenuFlyout();
+        flyout.Items.Add(CreateMenuItem("Panodakini al", "\uE8C8", "al"));
+        flyout.Items.Add(CreateMenuItem("Yapıştır", "\uE77F", "yapıştır"));
+        flyout.Items.Add(CreateMenuItem("OCR ile oku", "\uE721", "ocr"));
+        flyout.Items.Add(CreateMenuItem("Ekran görüntüsü", "\uE722", "ekran"));
+        flyout.Items.Add(new MenuFlyoutSeparator());
+        flyout.Items.Add(CreateMenuItem("Pano izlemeyi aç/kapat", "\uE890", "izle"));
+        flyout.Items.Add(CreateMenuItem("Çıktıyı temizle", "\uE74D", "__clear"));
+
+        flyout.ShowAt(ChatArea, new FlyoutShowOptions { Position = e.GetPosition(ChatArea) });
+    }
+
+    private MenuFlyoutItem CreateMenuItem(string text, string glyph, string command)
+    {
+        var item = new MenuFlyoutItem
+        {
+            Text = text,
+            Icon = new FontIcon { Glyph = glyph }
+        };
+        item.Click += async (_, _) =>
+        {
+            if (command == "__clear")
+            {
+                MessagesPanel.Children.Clear();
+                return;
+            }
+
+            await RunCommandTextAsync(command);
+        };
+        return item;
+    }
+
+    // ---------- Gömülü tarayıcı ----------
+
+    private void Back_Click(object sender, RoutedEventArgs e)
+    {
+        if (Browser.CanGoBack)
+            Browser.GoBack();
+    }
+
+    private void Forward_Click(object sender, RoutedEventArgs e)
+    {
+        if (Browser.CanGoForward)
+            Browser.GoForward();
+    }
+
+    private void Reload_Click(object sender, RoutedEventArgs e)
+    {
+        Browser.Reload();
+    }
+
+    private void Home_Click(object sender, RoutedEventArgs e)
+    {
+        Browser.Source = new Uri(GoogleUrl);
+    }
+
+    private void Go_Click(object sender, RoutedEventArgs e)
+    {
+        NavigateToAddress();
+    }
+
+    private void AddressBox_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.Enter)
+        {
+            e.Handled = true;
+            NavigateToAddress();
+        }
+    }
+
+    private void NavigateToAddress()
+    {
+        var text = AddressBox.Text?.Trim();
+        if (string.IsNullOrWhiteSpace(text))
+            return;
+
+        Uri? uri = null;
+        if (text.Contains("://", StringComparison.Ordinal))
+            Uri.TryCreate(text, UriKind.Absolute, out uri);
+        else if (!text.Contains(' ') && text.Contains('.'))
+            Uri.TryCreate("https://" + text, UriKind.Absolute, out uri);
+
+        // Adres değilse Google'da ara.
+        uri ??= new Uri("https://www.google.com/search?q=" + Uri.EscapeDataString(text));
+        Browser.Source = uri;
+    }
+
+    // ---------- Mesajlar ----------
 
     private void AppendMessage(string text, MessageKind kind)
     {

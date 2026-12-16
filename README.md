@@ -5,7 +5,8 @@ Yerel, **offline**, açık kaynaklı Windows otomasyon asistanı.
 - **Sadece Windows** (WinUI 3 / Windows App SDK)
 - **AI yok**, **internet gerekmez** (X/Threads paylaşımı tarayıcı açar)
 - Komutlar kural tabanlıdır (basit komut ayrıştırıcı)
-- Sohbet benzeri modern arayüz (Mica/Acrylic arka plan, komut geçmişi, hızlı eylemler)
+- Sohbet benzeri modern arayüz (Mica/Acrylic arka plan, komut geçmişi, hızlı eylemler, ikonlu sağ tık menüsü)
+- Gömülü **WebView2 tarayıcı** (açılışta Google; adres çubuğu, geri/ileri/yenile) ve web otomasyonu el ele
 - Herkes kullanabilir, açık kaynak (MIT)
 
 > ⚠️ Bu araç aktif pencereye yazı yazabilir, tuş gönderebilir ve uygulama açabilir. Sadece güvendiğiniz komutları çalıştırın.
@@ -71,6 +72,7 @@ Kullanım: `run örnek.txt` (boşluk içeren yol için tırnak: `run "C:\betikle
 - Windows 10 (17763+) veya Windows 11
 - [Visual Studio 2022](https://visualstudio.microsoft.com/) (".NET desktop development" ve "Windows application development" iş yükleri)
 - Windows App SDK / WinUI 3 desteği
+- WebView2 Runtime (Windows 11'de ve güncel Windows 10'larda Edge ile birlikte hazırdır)
 - OCR için Windows dil paketleri (Türkçe/İngilizce; genelde hazırdır)
 
 ## Kurulum ve Çalıştırma
