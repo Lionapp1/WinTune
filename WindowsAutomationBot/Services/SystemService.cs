@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using Microsoft.Win32;
 
 namespace WindowsAutomationBot.Services;
@@ -7,6 +9,7 @@ namespace WindowsAutomationBot.Services;
 public static class SystemService
 {
     private const int SPI_SETDESKWALLPAPER = 0x0014;
+    private const int SPI_GETDESKWALLPAPER = 0x0073;
     private const int SPIF_UPDATEINIFILE = 0x01;
     private const int SPIF_SENDCHANGE = 0x02;
     private const uint WM_SETTINGCHANGE = 0x001A;
@@ -28,6 +31,13 @@ public static class SystemService
 
         if (!SystemParametersInfo(SPI_SETDESKWALLPAPER, 0, full, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE))
             throw new InvalidOperationException("Duvar kağıdı değiştirilemedi.");
+    }
+
+    public static string GetWallpaper()
+    {
+        var buffer = new StringBuilder(1024);
+        SystemParametersInfo(SPI_GETDESKWALLPAPER, buffer.Capacity, buffer, 0);
+        return buffer.ToString();
     }
 
     // ---------- Tema ----------
@@ -96,6 +106,78 @@ public static class SystemService
         return true;
     }
 
+    private const string StuckRectsKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3";
+
+    /// <summary>Görev çubuğu otomatik gizleme açık mı? (Settings[8] bayrak biti)</summary>
+    public static bool IsTaskbarAutoHide()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(StuckRectsKey);
+        return key?.GetValue("Settings") is byte[] settings
+               && settings.Length > 8
+               && (settings[8] & 1) == 1;
+    }
+
+    /// <summary>Otomatik gizlemeyi ayarlar. Etkili olması için Explorer yeniden başlatılmalı.</summary>
+    public static bool SetTaskbarAutoHide(bool enabled)
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(StuckRectsKey, writable: true);
+        if (key?.GetValue("Settings") is not byte[] settings || settings.Length <= 8)
+            return false;
+
+        settings[8] = (byte)(enabled ? settings[8] | 1 : settings[8] & ~1);
+        key.SetValue("Settings", settings, RegistryValueKind.Binary);
+        return true;
+    }
+
+    // ---------- Görev çubuğu / masaüstü ince ayarları (Explorer Advanced) ----------
+
+    private const string AdvancedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
+
+    public static bool IsTaskbarCentered() => ReadDword("TaskbarAl", 1) == 1;
+    public static void SetTaskbarAlignment(bool centered) => WriteDword("TaskbarAl", centered ? 1 : 0);
+
+    public static bool GetShowSeconds() => ReadDword("ShowSecondsInSystemClock", 0) == 1;
+    public static void SetShowSeconds(bool show) => WriteDword("ShowSecondsInSystemClock", show ? 1 : 0);
+
+    public static bool GetWidgetsButton() => ReadDword("TaskbarDa", 1) == 1;
+    public static void SetWidgetsButton(bool show) => WriteDword("TaskbarDa", show ? 1 : 0);
+
+    public static bool GetDesktopIconsHidden() => ReadDword("HideIcons", 0) == 1;
+    public static void SetDesktopIconsHidden(bool hidden) => WriteDword("HideIcons", hidden ? 1 : 0);
+
+    // ---------- Explorer ----------
+
+    /// <summary>Explorer'ı yeniden başlatır (açık klasör pencereleri kapanır).</summary>
+    public static async Task RestartExplorerAsync()
+    {
+        foreach (var process in Process.GetProcessesByName("explorer"))
+        {
+            try
+            {
+                process.Kill();
+            }
+            catch
+            {
+                // Zaten kapanmış olabilir.
+            }
+        }
+
+        await Task.Delay(1000);
+
+        if (Process.GetProcessesByName("explorer").Length == 0)
+            Process.Start("explorer.exe");
+    }
+
+    public static void RefreshIconCache()
+    {
+        using var process = Process.Start(new ProcessStartInfo("ie4uinit.exe", "-show")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true
+        });
+        process?.WaitForExit(5000);
+    }
+
     // ---------- Başlangıçta çalıştırma ----------
 
     public static bool IsStartupEnabled()
@@ -123,6 +205,19 @@ public static class SystemService
 
     // ---------- Yardımcılar ----------
 
+    private static int ReadDword(string name, int fallback)
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(AdvancedKey);
+        return key?.GetValue(name) is int value ? value : fallback;
+    }
+
+    private static void WriteDword(string name, int value)
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(AdvancedKey)
+                        ?? throw new InvalidOperationException("Explorer ayarlarına erişilemedi.");
+        key.SetValue(name, value, RegistryValueKind.DWord);
+    }
+
     private static void BroadcastSettingChange(string area)
     {
         SendMessageTimeout(new IntPtr(0xffff), WM_SETTINGCHANGE, UIntPtr.Zero, area, SMTO_ABORTIFHUNG, 1000, out _);
@@ -130,6 +225,9 @@ public static class SystemService
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern bool SystemParametersInfo(int uiAction, int uiParam, string pvParam, int fWinIni);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool SystemParametersInfo(int uiAction, int uiParam, StringBuilder pvParam, int fWinIni);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, UIntPtr wParam, string lParam,

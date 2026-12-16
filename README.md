@@ -6,6 +6,7 @@ Yerel, **offline**, açık kaynaklı Windows otomasyon asistanı.
 - **AI yok**, **internet gerekmez** (X/Threads paylaşımı tarayıcı açar)
 - Komutlar kural tabanlıdır (basit komut ayrıştırıcı)
 - Sohbet benzeri modern arayüz (Mica/Acrylic arka plan, komut geçmişi, hızlı eylemler, ikonlu sağ tık menüsü)
+- **Kişiselleştirme sekmesi**: tema, vurgu rengi, duvar kağıdı, dock/görev çubuğu düzeni, masaüstü simgeleri, başlangıç ayarları
 - Gömülü **WebView2 tarayıcı** (açılışta Google; adres çubuğu, geri/ileri/yenile) ve web otomasyonu el ele
 - Herkes kullanabilir, açık kaynak (MIT)
 
