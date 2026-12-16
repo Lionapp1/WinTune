@@ -148,6 +148,24 @@ public static class SystemService
     public static bool GetDesktopIconsHidden() => ReadDword("HideIcons", 0) == 1;
     public static void SetDesktopIconsHidden(bool hidden) => WriteDword("HideIcons", hidden ? 1 : 0);
 
+    // Arama kutusu: 0 = gizli, 1 = ikon, 2 = arama kutusu
+    public static int GetSearchBoxMode() => ReadDword("SearchboxTaskbarMode", 2);
+    public static void SetSearchBoxMode(int mode) => WriteDword("SearchboxTaskbarMode", Math.Clamp(mode, 0, 2));
+
+    public static bool GetTaskViewButton() => ReadDword("ShowTaskViewButton", 1) == 1;
+    public static void SetTaskViewButton(bool show) => WriteDword("ShowTaskViewButton", show ? 1 : 0);
+
+    // ---------- Dosya Gezgini ----------
+
+    public static bool GetShowFileExtensions() => ReadDword("HideFileExt", 1) == 0;
+    public static void SetShowFileExtensions(bool show) => WriteDword("HideFileExt", show ? 0 : 1);
+
+    public static bool GetShowHiddenFiles() => ReadDword("Hidden", 2) == 1;
+    public static void SetShowHiddenFiles(bool show) => WriteDword("Hidden", show ? 1 : 2);
+
+    public static bool GetItemCheckBoxes() => ReadDword("AutoCheckSelect", 0) == 1;
+    public static void SetItemCheckBoxes(bool show) => WriteDword("AutoCheckSelect", show ? 1 : 0);
+
     // ---------- Explorer ----------
 
     /// <summary>Explorer'ı yeniden başlatır (açık klasör pencereleri kapanır).</summary>
@@ -312,6 +330,11 @@ public static class SystemService
         Step("Saniyeler", () => SetShowSeconds(false));
         Step("Widget", () => SetWidgetsButton(true));
         Step("Masaüstü simgeleri", () => SetDesktopIconsHidden(false));
+        Step("Arama kutusu", () => SetSearchBoxMode(2));
+        Step("Görev görünümü düğmesi", () => SetTaskViewButton(true));
+        Step("Dosya uzantıları", () => SetShowFileExtensions(false));
+        Step("Gizli dosyalar", () => SetShowHiddenFiles(false));
+        Step("Öğe onay kutuları", () => SetItemCheckBoxes(false));
         Step("Dock görünümü", () => SetDockAppearance(DockAppearance.Default));
         Step("Klasör ikonu", RevertFolderIcon);
         Step("Başlangıç", () => SetStartup(false));

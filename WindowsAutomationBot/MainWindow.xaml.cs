@@ -105,6 +105,11 @@ public sealed partial class MainWindow : Window
             DockAppearanceCombo.SelectedIndex = 0;
             TaskbarSecondsSwitch.IsOn = SystemService.GetShowSeconds();
             TaskbarWidgetsSwitch.IsOn = SystemService.GetWidgetsButton();
+            TaskViewSwitch.IsOn = SystemService.GetTaskViewButton();
+            SearchBoxCombo.SelectedIndex = SystemService.GetSearchBoxMode();
+            FileExtSwitch.IsOn = SystemService.GetShowFileExtensions();
+            HiddenFilesSwitch.IsOn = SystemService.GetShowHiddenFiles();
+            CheckBoxesSwitch.IsOn = SystemService.GetItemCheckBoxes();
             StartupSwitch.IsOn = SystemService.IsStartupEnabled();
         }
         finally
@@ -340,6 +345,78 @@ public sealed partial class MainWindow : Window
         {
             SystemService.SetWidgetsButton(TaskbarWidgetsSwitch.IsOn);
             ShowStatus("Widget ayarı kaydedildi. Uygulamak için Explorer'ı yeniden başlat.", MessageKind.Info);
+        }
+        catch (Exception ex)
+        {
+            ShowStatus($"Ayar değiştirilemedi: {ex.Message}", MessageKind.Error);
+        }
+    }
+
+    private void TaskViewSwitch_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_initializing) return;
+        try
+        {
+            SystemService.SetTaskViewButton(TaskViewSwitch.IsOn);
+            ShowStatus("Görev görünümü ayarı kaydedildi. Uygulamak için Explorer'ı yeniden başlat.", MessageKind.Info);
+        }
+        catch (Exception ex)
+        {
+            ShowStatus($"Ayar değiştirilemedi: {ex.Message}", MessageKind.Error);
+        }
+    }
+
+    private void SearchBoxCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_initializing) return;
+        try
+        {
+            SystemService.SetSearchBoxMode(Math.Max(0, SearchBoxCombo.SelectedIndex));
+            ShowStatus("Arama kutusu ayarı kaydedildi. Uygulamak için Explorer'ı yeniden başlat.", MessageKind.Info);
+        }
+        catch (Exception ex)
+        {
+            ShowStatus($"Arama kutusu değiştirilemedi: {ex.Message}", MessageKind.Error);
+        }
+    }
+
+    // ---------- Dosya Gezgini ----------
+
+    private void FileExtSwitch_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_initializing) return;
+        try
+        {
+            SystemService.SetShowFileExtensions(FileExtSwitch.IsOn);
+            ShowStatus("Uzantı ayarı kaydedildi. Görmek için Gezgin'i yenile (F5).", MessageKind.Info);
+        }
+        catch (Exception ex)
+        {
+            ShowStatus($"Ayar değiştirilemedi: {ex.Message}", MessageKind.Error);
+        }
+    }
+
+    private void HiddenFilesSwitch_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_initializing) return;
+        try
+        {
+            SystemService.SetShowHiddenFiles(HiddenFilesSwitch.IsOn);
+            ShowStatus("Gizli dosya ayarı kaydedildi. Görmek için Gezgin'i yenile (F5).", MessageKind.Info);
+        }
+        catch (Exception ex)
+        {
+            ShowStatus($"Ayar değiştirilemedi: {ex.Message}", MessageKind.Error);
+        }
+    }
+
+    private void CheckBoxesSwitch_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_initializing) return;
+        try
+        {
+            SystemService.SetItemCheckBoxes(CheckBoxesSwitch.IsOn);
+            ShowStatus("Onay kutusu ayarı kaydedildi. Görmek için Gezgin'i yenile (F5).", MessageKind.Info);
         }
         catch (Exception ex)
         {

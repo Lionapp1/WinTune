@@ -23,7 +23,6 @@
         <NavigationView x:Name="Nav" Grid.Row="1"
                         PaneDisplayMode="Left"
                         IsPaneOpen="True"
-                        IsPaneToggleButtonVisible="False"
                         IsBackButtonVisible="Collapsed"
                         IsSettingsVisible="False"
                         AlwaysShowHeader="False"
@@ -211,6 +210,18 @@
                                                   OnContent="Görünür" OffContent="Gizli"
                                                   Toggled="TaskbarWidgetsSwitch_Toggled"/>
 
+                                    <ToggleSwitch x:Name="TaskViewSwitch" Header="Görev görünümü düğmesi"
+                                                  OnContent="Görünür" OffContent="Gizli"
+                                                  Toggled="TaskViewSwitch_Toggled"/>
+
+                                    <ComboBox x:Name="SearchBoxCombo" Header="Arama kutusu" MinWidth="200"
+                                              HorizontalAlignment="Stretch"
+                                              SelectionChanged="SearchBoxCombo_SelectionChanged">
+                                        <ComboBoxItem Content="Gizli"/>
+                                        <ComboBoxItem Content="İkon"/>
+                                        <ComboBoxItem Content="Arama kutusu"/>
+                                    </ComboBox>
+
                                     <TextBlock x:Name="Win10Note" Visibility="Collapsed" FontSize="12" TextWrapping="Wrap"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                Text="Hizalama ve widget ayarları yalnızca Windows 11'de çalışır."/>
@@ -224,6 +235,36 @@
                                         <Button Content="İkon önbelleğini yenile" Click="RefreshIconCache_Click"/>
                                         <Button Content="Görev çubuğu ayarları" Click="OpenTaskbarSettings_Click"/>
                                     </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Dosya Gezgini -->
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1" CornerRadius="12" Padding="16">
+                                <StackPanel Spacing="10">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE8B7;" FontSize="16"/>
+                                        <TextBlock Text="Dosya Gezgini" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock Text="Uzantılar, gizli dosyalar ve seçim kutuları için Gezgin görünümü."
+                                               FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                                    <ToggleSwitch x:Name="FileExtSwitch" Header="Dosya uzantılarını göster"
+                                                  OnContent="Göster" OffContent="Gizle"
+                                                  Toggled="FileExtSwitch_Toggled"/>
+
+                                    <ToggleSwitch x:Name="HiddenFilesSwitch" Header="Gizli dosyaları göster"
+                                                  OnContent="Göster" OffContent="Gizle"
+                                                  Toggled="HiddenFilesSwitch_Toggled"/>
+
+                                    <ToggleSwitch x:Name="CheckBoxesSwitch" Header="Öğe onay kutuları"
+                                                  OnContent="Açık" OffContent="Kapalı"
+                                                  Toggled="CheckBoxesSwitch_Toggled"/>
+
+                                    <TextBlock Text="Değişiklikler açık Gezgin pencerelerinde F5 sonrası (veya Explorer yeniden başlayınca) görünür."
+                                               FontSize="12" TextWrapping="Wrap"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                 </StackPanel>
                             </Border>
 

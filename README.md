@@ -4,7 +4,7 @@ Yerel, **offline**, açık kaynaklı Windows kişiselleştirme ve otomasyon merk
 
 - **Sadece Windows** (WinUI 3 / Windows App SDK) — Windows 10 ve 11
 - **AI yok**, temel özellikler internet gerektirmez (yalnızca güncelleme denetimi internete çıkar)
-- Modern arayüz: Mica/Acrylic arka plan, sol menü (sidebar), kart tabanlı ayarlar, durum çubuğu
+- Modern arayüz: Mica/Acrylic arka plan, açılıp kapanabilen sol menü (sidebar), kart tabanlı ayarlar, durum çubuğu
 - Açık kaynak (MIT)
 
 > ⚠️ Bu araç Windows ayarlarını (görev çubuğu, tema, ikonlar...) değiştirir. Değişiklikler "Sıfırlama" bölümünden geri alınabilir.
@@ -14,7 +14,8 @@ Yerel, **offline**, açık kaynaklı Windows kişiselleştirme ve otomasyon merk
 ### Kişiselleştirme
 - **Görünüm**: koyu/açık tema · vurgu rengi (8 hazır renk veya özel hex)
 - **Masaüstü**: duvar kağıdı seç/uygula · masaüstü simgelerini gizle · klasör ikonu (Mavi, Mor, Yeşil, Turuncu; geri alma destekli)
-- **Dock / Görev Çubuğu**: gizle/göster · otomatik gizle · hizalama (sol/orta) · **dock görünümü** (Varsayılan, Şeffaf, Akrilik, Blur) · saatte saniye · widget düğmesi · Explorer'ı yeniden başlat · ikon önbelleğini yenile
+- **Dock / Görev Çubuğu**: gizle/göster · otomatik gizle · hizalama (sol/orta) · **dock görünümü** (Varsayılan, Şeffaf, Akrilik, Blur) · saatte saniye · widget ve görev görünümü düğmeleri · arama kutusu modu · Explorer'ı yeniden başlat · ikon önbelleğini yenile
+- **Dosya Gezgini**: dosya uzantılarını göster · gizli dosyaları göster · öğe onay kutuları
 
 ### Ayarlar
 - **Güncelleme**: mevcut sürüm · "Güncellemeleri denetle" · yeni sürüm varsa bildirim (InfoBar) ve **İndir ve kur**
@@ -67,24 +68,14 @@ WindowsAutomationBot/
 ├── WindowsAutomationBot.sln
 └── WindowsAutomationBot/
     ├── App.xaml / App.xaml.cs
-    ├── MainWindow.xaml / MainWindow.xaml.cs   (sekmeli arayüz)
+    ├── MainWindow.xaml / MainWindow.xaml.cs   (sidebar arayüz)
     ├── Assets/
     │   ├── app.ico, appicon.png
     │   └── icons/folder-*.ico                 (klasör ikon seti)
-    ├── Commands/                             (komut motoru; arayüzde şimdilik gizli)
     └── Services/
         ├── SystemService.cs                  (tema, dock, ikon, sıfırlama...)
-        ├── UpdateService.cs                  (sürüm denetimi, indirme)
-        ├── ClipboardService.cs
-        ├── InputService.cs
-        ├── OcrService.cs
-        ├── ScreenCaptureService.cs
-        └── WindowService.cs
+        └── UpdateService.cs                  (sürüm denetimi, indirme)
 ```
-
-## Komut motoru
-
-Kod tabanında `open`, `type`, `al`, `yapıştır`, `ocr`, `izle`, `paylaş`, `çalıştır` gibi komutlar duruyor. Arayüz şu an kişiselleştirmeye odaklı; komut paneli ileride yeniden eklenebilir.
 
 ## Güvenlik Notları
 
