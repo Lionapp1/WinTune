@@ -1,8 +1,8 @@
-; Windows Automation Bot - Inno Setup kurulum betiği
+; WinTune - Inno Setup kurulum betiği
 ; Derlemek için: ISCC.exe installer\WindowsAutomationBot.iss
 
-#define AppName "Windows Automation Bot"
-#define AppExeName "WindowsAutomationBot.exe"
+#define AppName "WinTune"
+#define AppExeName "WinTune.exe"
 #ifndef AppVersion
   #define AppVersion "1.0.0"
 #endif
@@ -12,11 +12,11 @@ AppId={{6C1B0E52-8F0D-4A1B-9C6E-2D7A5B3F1E90}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher=Lionapp1
-DefaultDirName={autopf}\WindowsAutomationBot
+DefaultDirName={autopf}\WinTune
 DefaultGroupName={#AppName}
 UninstallDisplayIcon={app}\{#AppExeName}
 OutputDir=Output
-OutputBaseFilename=WindowsAutomationBot-Setup
+OutputBaseFilename=WinTune-Setup
 SetupIconFile=..\WindowsAutomationBot\Assets\app.ico
 Compression=lzma2
 SolidCompression=yes

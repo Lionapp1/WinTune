@@ -22,12 +22,13 @@ public sealed partial class MainWindow : Window
     private readonly List<string> _logLines = new();
     private readonly IntPtr _ownHwnd;
     private bool _initializing;
+    private UpdateInfo? _pendingUpdate;
 
     public MainWindow()
     {
         InitializeComponent();
 
-        Title = "Windows Automation Bot";
+        Title = "WinTune";
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
 
@@ -50,10 +51,36 @@ public sealed partial class MainWindow : Window
 
         RootGrid.Loaded += (_, _) =>
         {
-            VersionText.Text = $"Sürüm {typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.0.0"}";
+            VersionText.Text = $"Mevcut sürüm: {UpdateService.CurrentVersion}";
+            OsText.Text = $"Sistem: Windows {Environment.OSVersion.Version} " +
+                          $"({(SystemService.IsWindows11 ? "Windows 11" : "Windows 10")})";
+
+            if (!SystemService.IsWindows11)
+            {
+                TaskbarAlignCombo.IsEnabled = false;
+                TaskbarWidgetsSwitch.IsEnabled = false;
+                Win10Note.Visibility = Visibility.Visible;
+            }
+
             LoadSettings();
             AppendMessage("Hazır. Ayarlar seçtiğinde anında uygulanır.", MessageKind.Info);
+
+            // Sessiz güncelleme denetimi (internet yoksa sorun çıkarmaz).
+            _ = CheckForUpdatesAsync(userInitiated: false);
         };
+    }
+
+    // ---------- Navigasyon ----------
+
+    private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        if (PersonalizationPanel is null || SettingsPanel is null)
+            return;
+
+        var tag = (args.SelectedItem as NavigationViewItem)?.Tag as string;
+        var settings = tag == "settings";
+        PersonalizationPanel.Visibility = settings ? Visibility.Collapsed : Visibility.Visible;
+        SettingsPanel.Visibility = settings ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ---------- Ayarları yükle ----------
@@ -203,8 +230,10 @@ public sealed partial class MainWindow : Window
             var index = Math.Clamp(FolderIconCombo.SelectedIndex, 0, FolderIconFiles.Length - 1);
             var path = Path.Combine(AppContext.BaseDirectory, "Assets", "icons", FolderIconFiles[index]);
             SystemService.ApplyFolderIcon(path);
-            SystemService.RefreshIconCache();
-            AppendMessage("Klasör ikonu uygulandı. Görmek için Explorer'ı yeniden başlat.", MessageKind.Success);
+            var cacheOk = SystemService.RefreshIconCache();
+            AppendMessage(cacheOk
+                ? "Klasör ikonu uygulandı. Görmek için Explorer'ı yeniden başlat."
+                : "Klasör ikonu uygulandı. İkon önbelleği yenilenemedi; Explorer'ı yeniden başlat.", MessageKind.Success);
         }
         catch (Exception ex)
         {
@@ -217,8 +246,10 @@ public sealed partial class MainWindow : Window
         try
         {
             SystemService.RevertFolderIcon();
-            SystemService.RefreshIconCache();
-            AppendMessage("Klasör ikonu varsayılana döndü. Görmek için Explorer'ı yeniden başlat.", MessageKind.Success);
+            var cacheOk = SystemService.RefreshIconCache();
+            AppendMessage(cacheOk
+                ? "Klasör ikonu varsayılana döndü. Görmek için Explorer'ı yeniden başlat."
+                : "Klasör ikonu varsayılana döndü. İkon önbelleği yenilenemedi; Explorer'ı yeniden başlat.", MessageKind.Success);
         }
         catch (Exception ex)
         {
@@ -318,15 +349,10 @@ public sealed partial class MainWindow : Window
 
     private void RefreshIconCache_Click(object sender, RoutedEventArgs e)
     {
-        try
-        {
-            SystemService.RefreshIconCache();
+        if (SystemService.RefreshIconCache())
             AppendMessage("İkon önbelleği yenilendi.", MessageKind.Success);
-        }
-        catch (Exception ex)
-        {
-            AppendMessage($"İkon önbelleği yenilenemedi: {ex.Message}", MessageKind.Error);
-        }
+        else
+            AppendMessage("İkon önbelleği yenilenemedi.", MessageKind.Error);
     }
 
     // ---------- Genel ----------
@@ -337,7 +363,7 @@ public sealed partial class MainWindow : Window
         try
         {
             SystemService.SetStartup(StartupSwitch.IsOn);
-            AppendMessage(StartupSwitch.IsOn ? "Bot açılışta başlayacak." : "Bot açılışta başlamayacak.",
+            AppendMessage(StartupSwitch.IsOn ? "WinTune açılışta başlayacak." : "WinTune açılışta başlamayacak.",
                 MessageKind.Success);
         }
         catch (Exception ex)
@@ -365,22 +391,97 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    // ---------- Güncelleme ----------
+
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e) =>
+        await CheckForUpdatesAsync(userInitiated: true);
+
+    private async Task CheckForUpdatesAsync(bool userInitiated)
+    {
+        CheckUpdatesButton.IsEnabled = false;
+        try
+        {
+            var info = await UpdateService.CheckAsync();
+            if (info is null)
+            {
+                UpdateBar.IsOpen = false;
+                if (userInitiated)
+                    AppendMessage("Uygulama güncel; yeni sürüm yok.", MessageKind.Success);
+                return;
+            }
+
+            _pendingUpdate = info;
+            UpdateBar.Title = $"Yeni sürüm mevcut: {info.Version}";
+            UpdateBar.Message = string.IsNullOrWhiteSpace(info.Notes)
+                ? "Güncellemeyi indirip kurabilirsin."
+                : info.Notes;
+            UpdateBar.IsOpen = true;
+            AppendMessage($"Yeni sürüm bulundu: {info.Version}", MessageKind.Info);
+        }
+        catch (Exception ex)
+        {
+            if (userInitiated)
+                AppendMessage($"Güncelleme denetlenemedi: {ex.Message}", MessageKind.Error);
+        }
+        finally
+        {
+            CheckUpdatesButton.IsEnabled = true;
+        }
+    }
+
+    private async void InstallUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_pendingUpdate is null)
+            return;
+
+        InstallUpdateButton.IsEnabled = false;
+        UpdateProgress.Visibility = Visibility.Visible;
+        try
+        {
+            var progress = new Progress<double>(p => UpdateProgress.Value = p * 100);
+            var path = await UpdateService.DownloadAsync(_pendingUpdate, progress);
+            AppendMessage($"Güncelleme indirildi: {path}. Kurulum açılıyor...", MessageKind.Success);
+            UpdateService.RunInstaller(path);
+            Application.Current.Exit();
+        }
+        catch (Exception ex)
+        {
+            AppendMessage($"Güncelleme indirilemedi: {ex.Message}", MessageKind.Error);
+            InstallUpdateButton.IsEnabled = true;
+            UpdateProgress.Visibility = Visibility.Collapsed;
+        }
+    }
+
     // ---------- Sıfırlama ----------
 
     private async void ResetDefaults_Click(object sender, RoutedEventArgs e)
     {
+        IReadOnlyList<string> errors;
         try
         {
-            SystemService.ResetToDefaults();
+            errors = SystemService.ResetToDefaults();
             LoadSettings();
-            SystemService.RefreshIconCache();
-            AppendMessage("Ayarlar varsayılana döndü. Explorer yeniden başlatılıyor...", MessageKind.Info);
+        }
+        catch (Exception ex)
+        {
+            AppendMessage($"Sıfırlama hatası: {ex.Message}", MessageKind.Error);
+            return;
+        }
+
+        if (errors.Count > 0)
+            AppendMessage($"Bazı adımlar başarısız: {string.Join("; ", errors)}", MessageKind.Error);
+        else
+            AppendMessage("Ayarlar varsayılana döndü.", MessageKind.Success);
+
+        AppendMessage("Explorer yeniden başlatılıyor...", MessageKind.Info);
+        try
+        {
             await SystemService.RestartExplorerAsync();
             AppendMessage("Explorer yeniden başlatıldı.", MessageKind.Success);
         }
         catch (Exception ex)
         {
-            AppendMessage($"Sıfırlama hatası: {ex.Message}", MessageKind.Error);
+            AppendMessage($"Explorer yeniden başlatılamadı: {ex.Message}", MessageKind.Error);
         }
     }
 

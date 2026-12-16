@@ -19,7 +19,10 @@ public static class SystemService
 
     private const string PersonalizeKey = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunValueName = "WindowsAutomationBot";
+    private const string RunValueName = "WinTune";
+    private const string LegacyRunValueName = "WindowsAutomationBot";
+
+    public static bool IsWindows11 => Environment.OSVersion.Version.Build >= 22000;
 
     // ---------- Duvar kağıdı ----------
 
@@ -168,14 +171,22 @@ public static class SystemService
             Process.Start("explorer.exe");
     }
 
-    public static void RefreshIconCache()
+    public static bool RefreshIconCache()
     {
-        using var process = Process.Start(new ProcessStartInfo("ie4uinit.exe", "-show")
+        try
         {
-            UseShellExecute = false,
-            CreateNoWindow = true
-        });
-        process?.WaitForExit(5000);
+            using var process = Process.Start(new ProcessStartInfo("ie4uinit.exe", "-show")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true
+            });
+            process?.WaitForExit(5000);
+            return process is not null;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     // ---------- Dock görünümü (şeffaflık) ----------
@@ -275,17 +286,37 @@ public static class SystemService
 
     // ---------- Varsayılana dönüş ----------
 
-    public static void ResetToDefaults()
+    /// <summary>
+    /// Tüm değiştirilebilir ayarları Windows varsayılanlarına döndürür.
+    /// Her adım ayrı denenir; hata olsa bile diğerleri uygulanır. Hata mesajları döner.
+    /// </summary>
+    public static IReadOnlyList<string> ResetToDefaults()
     {
-        SetTaskbarVisible(true);
-        SetTaskbarAutoHide(false);
-        SetTaskbarAlignment(true); // orta
-        SetShowSeconds(false);
-        SetWidgetsButton(true);
-        SetDesktopIconsHidden(false);
-        SetDockAppearance(DockAppearance.Default);
-        RevertFolderIcon();
-        SetStartup(false);
+        var errors = new List<string>();
+
+        void Step(string name, Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                errors.Add($"{name}: {ex.Message}");
+            }
+        }
+
+        Step("Görev çubuğu görünürlüğü", () => SetTaskbarVisible(true));
+        Step("Otomatik gizleme", () => SetTaskbarAutoHide(false));
+        Step("Hizalama", () => SetTaskbarAlignment(true));
+        Step("Saniyeler", () => SetShowSeconds(false));
+        Step("Widget", () => SetWidgetsButton(true));
+        Step("Masaüstü simgeleri", () => SetDesktopIconsHidden(false));
+        Step("Dock görünümü", () => SetDockAppearance(DockAppearance.Default));
+        Step("Klasör ikonu", RevertFolderIcon);
+        Step("Başlangıç", () => SetStartup(false));
+
+        return errors;
     }
 
     // ---------- Başlangıçta çalıştırma ----------
@@ -293,7 +324,7 @@ public static class SystemService
     public static bool IsStartupEnabled()
     {
         using var key = Registry.CurrentUser.OpenSubKey(RunKey);
-        return key?.GetValue(RunValueName) is not null;
+        return key?.GetValue(RunValueName) is not null || key?.GetValue(LegacyRunValueName) is not null;
     }
 
     public static void SetStartup(bool enabled)
@@ -304,12 +335,14 @@ public static class SystemService
         if (enabled)
         {
             var exe = Environment.ProcessPath
-                      ?? Path.Combine(AppContext.BaseDirectory, "WindowsAutomationBot.exe");
+                      ?? Path.Combine(AppContext.BaseDirectory, "WinTune.exe");
             key.SetValue(RunValueName, $"\"{exe}\"");
+            key.DeleteValue(LegacyRunValueName, throwOnMissingValue: false);
         }
         else
         {
             key.DeleteValue(RunValueName, throwOnMissingValue: false);
+            key.DeleteValue(LegacyRunValueName, throwOnMissingValue: false);
         }
     }
 

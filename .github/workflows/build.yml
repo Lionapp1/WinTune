@@ -19,6 +19,18 @@ jobs:
     runs-on: windows-latest
 
     steps:
+      - name: Compute version
+        id: version
+        shell: pwsh
+        run: |
+          if ("${{ github.ref }}" -like "refs/tags/v*") {
+            $v = "${{ github.ref_name }}".TrimStart("v")
+          } else {
+            $v = "1.0.${{ github.run_number }}"
+          }
+          "value=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          Write-Host "Uygulama sürümü: $v"
+
       - name: Checkout
         uses: actions/checkout@v7
 
@@ -39,37 +51,40 @@ jobs:
           -p:Platform=x64
           -p:WindowsPackageType=None
           -p:WindowsAppSDKSelfContained=true
+          -p:Version=${{ steps.version.outputs.value }}
           -o publish
 
       - name: Package
         shell: pwsh
-        run: Compress-Archive -Path publish/* -DestinationPath WindowsAutomationBot-win-x64.zip -Force
+        run: Compress-Archive -Path publish/* -DestinationPath WinTune-win-x64.zip -Force
 
       - name: Build installer (Inno Setup)
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=1.0.${{ github.run_number }}" "installer\WindowsAutomationBot.iss"
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=${{ steps.version.outputs.value }}" "installer\WindowsAutomationBot.iss"
 
       - name: Upload exe artifact
         uses: actions/upload-artifact@v7
         with:
-          name: WindowsAutomationBot-win-x64
-          path: WindowsAutomationBot-win-x64.zip
+          name: WinTune-win-x64
+          path: WinTune-win-x64.zip
           if-no-files-found: error
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v7
         with:
-          name: WindowsAutomationBot-Setup
-          path: installer/Output/WindowsAutomationBot-Setup.exe
+          name: WinTune-Setup
+          path: installer/Output/WinTune-Setup.exe
           if-no-files-found: error
 
-      - name: Create release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Create release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v3
         with:
-          files: |
-            WindowsAutomationBot-win-x64.zip
-            installer/Output/WindowsAutomationBot-Setup.exe
+          tag_name: v${{ steps.version.outputs.value }}
+          name: v${{ steps.version.outputs.value }}
           generate_release_notes: true
+          files: |
+            WinTune-win-x64.zip
+            installer/Output/WinTune-Setup.exe
