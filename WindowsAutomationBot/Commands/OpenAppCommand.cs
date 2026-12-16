@@ -5,30 +5,38 @@ namespace WindowsAutomationBot.Commands;
 public class OpenAppCommand : ICommand
 {
     public string Name => "open";
-    public string Description => "Bir uygulamayı açar. Örnek: open notepad";
+    public string Description => "Uygulama veya URL açar. Örnek: open notepad | open https://x.com";
+    public IReadOnlyList<string> Aliases => new[] { "aç", "ac" };
 
-    public Task<CommandResult> ExecuteAsync(string[] args)
+    public Task<CommandResult> ExecuteAsync(string[] args, CommandContext context)
     {
         if (args.Length == 0)
-            return Task.FromResult(CommandResult.Fail("Hangi uygulamayı açayım? Örnek: open notepad"));
+            return Task.FromResult(CommandResult.Fail("Ne açayım? Örnek: open notepad"));
 
         var target = args[0];
 
-        // Basit güvenlik: sadece bilinen uygulama adlarına veya tek kelimelik komutlara izin ver.
-        // Kullanıcı isterse bu listeyi genişletebilir.
-        if (target.Contains("..") || target.Contains("\\") || target.Contains("/"))
+        // URL ise yol güvenlik kontrolüne gerek yok.
+        if (Uri.TryCreate(target, UriKind.Absolute, out var uri) &&
+            (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
         {
-            return Task.FromResult(CommandResult.Fail("Güvenlik: yol içeren komutlar engellendi. Sadece uygulama adı girin (örn: notepad)."));
+            return Start(target);
         }
 
+        // Basit güvenlik: yol içeren hedefleri engelle.
+        if (target.Contains("..") || target.Contains('\\') || target.Contains('/'))
+        {
+            return Task.FromResult(CommandResult.Fail(
+                "Güvenlik: yol içeren komutlar engellendi. Sadece uygulama adı girin (örn: notepad) veya bir URL."));
+        }
+
+        return Start(target);
+    }
+
+    private static Task<CommandResult> Start(string target)
+    {
         try
         {
-            var psi = new ProcessStartInfo
-            {
-                FileName = target,
-                UseShellExecute = true
-            };
-            Process.Start(psi);
+            Process.Start(new ProcessStartInfo { FileName = target, UseShellExecute = true });
             return Task.FromResult(CommandResult.Ok($"{target} açıldı."));
         }
         catch (Exception ex)
