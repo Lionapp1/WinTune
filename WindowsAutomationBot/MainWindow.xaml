@@ -21,11 +21,18 @@
         </Grid>
 
         <NavigationView x:Name="Nav" Grid.Row="1"
-                        PaneDisplayMode="Top"
+                        PaneDisplayMode="Left"
+                        IsPaneOpen="True"
+                        IsPaneToggleButtonVisible="False"
                         IsBackButtonVisible="Collapsed"
                         IsSettingsVisible="False"
                         AlwaysShowHeader="False"
+                        OpenPaneLength="230"
                         SelectionChanged="Nav_SelectionChanged">
+
+            <NavigationView.PaneHeader>
+                <TextBlock Text="WinTune" FontSize="14" FontWeight="SemiBold" Margin="4,10,0,10"/>
+            </NavigationView.PaneHeader>
 
             <NavigationView.MenuItems>
                 <NavigationViewItem Content="Kişiselleştirme" Tag="personal" IsSelected="True">
@@ -33,30 +40,42 @@
                         <FontIcon Glyph="&#xE790;"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <NavigationView.FooterMenuItems>
                 <NavigationViewItem Content="Ayarlar" Tag="settings">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE713;"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-            </NavigationView.MenuItems>
+            </NavigationView.FooterMenuItems>
 
-            <Grid>
+            <Grid Margin="24,8,24,12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" Margin="24,8,24,0">
+                <Grid Grid.Row="0">
                     <!-- ================= KİŞİSELLEŞTİRME ================= -->
                     <ScrollViewer x:Name="PersonalizationPanel" VerticalScrollBarVisibility="Auto">
                         <StackPanel Spacing="12" Padding="0,0,12,0">
+
+                            <StackPanel Spacing="2" Margin="0,0,0,4">
+                                <TextBlock Text="Kişiselleştirme" FontSize="26" FontWeight="SemiBold"/>
+                                <TextBlock Text="Görünüm, masaüstü ve dock ayarlarını tek yerden yönet."
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            </StackPanel>
 
                             <!-- Görünüm -->
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1" CornerRadius="12" Padding="16">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="Görünüm" FontSize="16" FontWeight="SemiBold"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE790;" FontSize="16"/>
+                                        <TextBlock Text="Görünüm" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
                                     <TextBlock Text="Windows teması ve vurgu rengi."
                                                FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
@@ -103,7 +122,10 @@
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1" CornerRadius="12" Padding="16">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="Masaüstü" FontSize="16" FontWeight="SemiBold"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE7F4;" FontSize="16"/>
+                                        <TextBlock Text="Masaüstü" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
                                     <TextBlock Text="Duvar kağıdı, masaüstü simgeleri ve klasör ikonları."
                                                FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
@@ -143,8 +165,11 @@
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1" CornerRadius="12" Padding="16">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="Dock / Görev Çubuğu" FontSize="16" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Gizle, ortala, şeffaflaştır; saniyeleri ve widget düğmesini yönet."
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE7C4;" FontSize="16"/>
+                                        <TextBlock Text="Dock / Görev Çubuğu" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock Text="Görünürlük, hizalama, şeffaflık ve saat ayarları."
                                                FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
                                     <ToggleSwitch x:Name="TaskbarHiddenSwitch" Header="Görev çubuğunu gizle"
@@ -155,19 +180,28 @@
                                                   OnContent="Açık" OffContent="Kapalı"
                                                   Toggled="TaskbarAutoHideSwitch_Toggled"/>
 
-                                    <ComboBox x:Name="TaskbarAlignCombo" Header="Hizalama" MinWidth="200"
-                                              SelectionChanged="TaskbarAlignCombo_SelectionChanged">
-                                        <ComboBoxItem Content="Sol"/>
-                                        <ComboBoxItem Content="Orta"/>
-                                    </ComboBox>
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
 
-                                    <ComboBox x:Name="DockAppearanceCombo" Header="Dock görünümü" MinWidth="200"
-                                              SelectionChanged="DockAppearanceCombo_SelectionChanged">
-                                        <ComboBoxItem Content="Varsayılan"/>
-                                        <ComboBoxItem Content="Şeffaf"/>
-                                        <ComboBoxItem Content="Akrilik"/>
-                                        <ComboBoxItem Content="Blur"/>
-                                    </ComboBox>
+                                        <ComboBox x:Name="TaskbarAlignCombo" Grid.Column="0" Header="Hizalama"
+                                                  HorizontalAlignment="Stretch"
+                                                  SelectionChanged="TaskbarAlignCombo_SelectionChanged">
+                                            <ComboBoxItem Content="Sol"/>
+                                            <ComboBoxItem Content="Orta"/>
+                                        </ComboBox>
+
+                                        <ComboBox x:Name="DockAppearanceCombo" Grid.Column="1" Header="Dock görünümü"
+                                                  HorizontalAlignment="Stretch"
+                                                  SelectionChanged="DockAppearanceCombo_SelectionChanged">
+                                            <ComboBoxItem Content="Varsayılan"/>
+                                            <ComboBoxItem Content="Şeffaf"/>
+                                            <ComboBoxItem Content="Akrilik"/>
+                                            <ComboBoxItem Content="Blur"/>
+                                        </ComboBox>
+                                    </Grid>
 
                                     <ToggleSwitch x:Name="TaskbarSecondsSwitch" Header="Saatte saniyeleri göster"
                                                   OnContent="Açık" OffContent="Kapalı"
@@ -182,7 +216,8 @@
                                                Text="Hizalama ve widget ayarları yalnızca Windows 11'de çalışır."/>
 
                                     <TextBlock Text="Hizalama, saniye ve widget ayarları Explorer yeniden başlatılınca uygulanır. Dock görünümü Explorer kapanınca sıfırlanır."
-                                               FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                               FontSize="12" TextWrapping="Wrap"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <Button Content="Explorer'ı yeniden başlat" Click="RestartExplorer_Click"/>
@@ -199,13 +234,22 @@
                     <ScrollViewer x:Name="SettingsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                         <StackPanel Spacing="12" Padding="0,0,12,0">
 
+                            <StackPanel Spacing="2" Margin="0,0,0,4">
+                                <TextBlock Text="Ayarlar" FontSize="26" FontWeight="SemiBold"/>
+                                <TextBlock Text="Güncelleme, genel seçenekler, sıfırlama ve uygulama bilgisi."
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            </StackPanel>
+
                             <!-- Güncelleme -->
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1" CornerRadius="12" Padding="16">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="Güncelleme" FontSize="16" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Yeni sürümler GitHub üzerinden denetlenir ve kurulum paketi otomatik indirilir."
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE895;" FontSize="16"/>
+                                        <TextBlock Text="Güncelleme" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock Text="Yeni sürümler GitHub üzerinden denetlenir; kurulum paketi uygulama içinden indirilip başlatılır."
                                                FontSize="12" TextWrapping="Wrap"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
@@ -236,7 +280,12 @@
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1" CornerRadius="12" Padding="16">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="Genel" FontSize="16" FontWeight="SemiBold"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE713;" FontSize="16"/>
+                                        <TextBlock Text="Genel" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock Text="Uygulamanın çalışma biçimi ve Windows bağlantıları."
+                                               FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
                                     <ToggleSwitch x:Name="StartupSwitch" Header="Windows açılışında başlat"
                                                   OnContent="Açık" OffContent="Kapalı"
@@ -252,7 +301,10 @@
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1" CornerRadius="12" Padding="16">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="Sıfırlama" FontSize="16" FontWeight="SemiBold"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE7A7;" FontSize="16"/>
+                                        <TextBlock Text="Sıfırlama" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
                                     <TextBlock Text="Görev çubuğu, masaüstü simgeleri, ikonlar ve başlangıç ayarlarını Windows varsayılanlarına döndürür (tema ve duvar kağıdına dokunmaz) ve Explorer'ı yeniden başlatır."
                                                FontSize="12" TextWrapping="Wrap"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
@@ -265,7 +317,10 @@
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1" CornerRadius="12" Padding="16">
                                 <StackPanel Spacing="8">
-                                    <TextBlock Text="Hakkında" FontSize="16" FontWeight="SemiBold"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE946;" FontSize="16"/>
+                                        <TextBlock Text="Hakkında" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
                                     <TextBlock Text="WinTune — yerel, offline Windows kişiselleştirme merkezi. MIT lisanslı, açık kaynak."
                                                FontSize="12" TextWrapping="Wrap"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
@@ -280,28 +335,17 @@
                     </ScrollViewer>
                 </Grid>
 
-                <!-- Günlük -->
-                <Border Grid.Row="1" Margin="24,12,24,16"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1" CornerRadius="12" Padding="12">
-                    <Grid RowSpacing="6">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="110"/>
-                        </Grid.RowDefinitions>
-
-                        <Grid Grid.Row="0">
-                            <TextBlock Text="Günlük" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
-                            <Button Content="Temizle" HorizontalAlignment="Right" Click="ClearLog_Click"
-                                    FontSize="12" Padding="8,2"/>
-                        </Grid>
-
-                        <ScrollViewer x:Name="LogScrollViewer" Grid.Row="1" RightTapped="LogArea_RightTapped">
-                            <StackPanel x:Name="LogPanel" Spacing="2"/>
-                        </ScrollViewer>
-                    </Grid>
-                </Border>
+                <!-- Durum çubuğu (tek satır) -->
+                <Grid Grid.Row="1" Margin="0,10,0,0" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <FontIcon x:Name="StatusIcon" Grid.Column="0" FontSize="12" VerticalAlignment="Center" Glyph=""/>
+                    <TextBlock x:Name="StatusText" Grid.Column="1" FontSize="12" VerticalAlignment="Center"
+                               TextWrapping="Wrap" MaxLines="2"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                </Grid>
             </Grid>
         </NavigationView>
     </Grid>

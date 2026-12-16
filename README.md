@@ -4,7 +4,7 @@ Yerel, **offline**, açık kaynaklı Windows kişiselleştirme ve otomasyon merk
 
 - **Sadece Windows** (WinUI 3 / Windows App SDK) — Windows 10 ve 11
 - **AI yok**, temel özellikler internet gerektirmez (yalnızca güncelleme denetimi internete çıkar)
-- Modern arayüz: Mica/Acrylic arka plan, sekmeli düzen, kart tabanlı ayarlar, günlük paneli
+- Modern arayüz: Mica/Acrylic arka plan, sol menü (sidebar), kart tabanlı ayarlar, durum çubuğu
 - Açık kaynak (MIT)
 
 > ⚠️ Bu araç Windows ayarlarını (görev çubuğu, tema, ikonlar...) değiştirir. Değişiklikler "Sıfırlama" bölümünden geri alınabilir.

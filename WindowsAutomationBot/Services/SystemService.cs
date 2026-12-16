@@ -216,7 +216,7 @@ public static class SystemService
             DockAppearance.Acrylic => new AccentPolicy
             {
                 AccentState = AccentState.EnableAcrylicBlurBehind,
-                GradientColor = unchecked((int)0xCC000000)
+                GradientColor = IsDarkTheme() ? unchecked((int)0xCC000000) : unchecked((int)0xCCFFFFFF)
             },
             DockAppearance.Blur => new AccentPolicy
             {

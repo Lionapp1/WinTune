@@ -2,7 +2,6 @@ using System.Globalization;
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
@@ -19,8 +18,8 @@ public sealed partial class MainWindow : Window
         "folder-blue.ico", "folder-purple.ico", "folder-green.ico", "folder-orange.ico"
     };
 
-    private readonly List<string> _logLines = new();
     private readonly IntPtr _ownHwnd;
+    private readonly DispatcherTimer _statusTimer = new() { Interval = TimeSpan.FromSeconds(8) };
     private bool _initializing;
     private UpdateInfo? _pendingUpdate;
 
@@ -32,7 +31,7 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
 
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(1100, 720));
+        AppWindow.Resize(new Windows.Graphics.SizeInt32(1200, 760));
 
         try
         {
@@ -49,6 +48,13 @@ public sealed partial class MainWindow : Window
 
         _ownHwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
 
+        _statusTimer.Tick += (_, _) =>
+        {
+            StatusText.Text = string.Empty;
+            StatusIcon.Glyph = string.Empty;
+            _statusTimer.Stop();
+        };
+
         RootGrid.Loaded += (_, _) =>
         {
             VersionText.Text = $"Mevcut sürüm: {UpdateService.CurrentVersion}";
@@ -63,7 +69,7 @@ public sealed partial class MainWindow : Window
             }
 
             LoadSettings();
-            AppendMessage("Hazır. Ayarlar seçtiğinde anında uygulanır.", MessageKind.Info);
+            ShowStatus("Hazır. Ayarlar seçtiğinde anında uygulanır.", MessageKind.Info);
 
             // Sessiz güncelleme denetimi (internet yoksa sorun çıkarmaz).
             _ = CheckForUpdatesAsync(userInitiated: false);
@@ -115,11 +121,15 @@ public sealed partial class MainWindow : Window
         try
         {
             SystemService.SetTheme(DarkThemeSwitch.IsOn);
-            AppendMessage(DarkThemeSwitch.IsOn ? "Koyu tema açıldı." : "Açık tema açıldı.", MessageKind.Success);
+            ShowStatus(DarkThemeSwitch.IsOn ? "Koyu tema açıldı." : "Açık tema açıldı.", MessageKind.Success);
+
+            // Dock şeffaflığı tema ile uyumlu kalsın.
+            if (DockAppearanceCombo.SelectedIndex > 0)
+                SystemService.SetDockAppearance((SystemService.DockAppearance)DockAppearanceCombo.SelectedIndex);
         }
         catch (Exception ex)
         {
-            AppendMessage($"Tema değiştirilemedi: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Tema değiştirilemedi: {ex.Message}", MessageKind.Error);
         }
     }
 
@@ -139,24 +149,24 @@ public sealed partial class MainWindow : Window
         var hex = value?.Trim().TrimStart('#');
         if (string.IsNullOrEmpty(hex))
         {
-            AppendMessage("Renk gir (örn: #2563EB).", MessageKind.Error);
+            ShowStatus("Renk gir (örn: #2563EB).", MessageKind.Error);
             return;
         }
 
         if (!uint.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb))
         {
-            AppendMessage($"Geçersiz renk: {value}", MessageKind.Error);
+            ShowStatus($"Geçersiz renk: {value}", MessageKind.Error);
             return;
         }
 
         try
         {
             SystemService.SetAccent(rgb);
-            AppendMessage($"Vurgu rengi ayarlandı: #{hex.ToUpperInvariant()}", MessageKind.Success);
+            ShowStatus($"Vurgu rengi ayarlandı: #{hex.ToUpperInvariant()}", MessageKind.Success);
         }
         catch (Exception ex)
         {
-            AppendMessage($"Vurgu rengi değiştirilemedi: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Vurgu rengi değiştirilemedi: {ex.Message}", MessageKind.Error);
         }
     }
 
@@ -179,11 +189,11 @@ public sealed partial class MainWindow : Window
 
             WallpaperBox.Text = file.Path;
             SystemService.SetWallpaper(file.Path);
-            AppendMessage($"Duvar kağıdı değiştirildi: {file.Path}", MessageKind.Success);
+            ShowStatus($"Duvar kağıdı değiştirildi: {file.Path}", MessageKind.Success);
         }
         catch (Exception ex)
         {
-            AppendMessage($"Duvar kağıdı seçilemedi: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Duvar kağıdı seçilemedi: {ex.Message}", MessageKind.Error);
         }
     }
 
@@ -192,18 +202,18 @@ public sealed partial class MainWindow : Window
         var path = WallpaperBox.Text?.Trim();
         if (string.IsNullOrEmpty(path))
         {
-            AppendMessage("Duvar kağıdı yolu boş.", MessageKind.Error);
+            ShowStatus("Duvar kağıdı yolu boş.", MessageKind.Error);
             return;
         }
 
         try
         {
             SystemService.SetWallpaper(path);
-            AppendMessage($"Duvar kağıdı değiştirildi: {path}", MessageKind.Success);
+            ShowStatus($"Duvar kağıdı değiştirildi: {path}", MessageKind.Success);
         }
         catch (Exception ex)
         {
-            AppendMessage($"Duvar kağıdı değiştirilemedi: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Duvar kağıdı değiştirilemedi: {ex.Message}", MessageKind.Error);
         }
     }
 
@@ -213,13 +223,13 @@ public sealed partial class MainWindow : Window
         try
         {
             SystemService.SetDesktopIconsHidden(DesktopIconsSwitch.IsOn);
-            AppendMessage(DesktopIconsSwitch.IsOn
+            ShowStatus(DesktopIconsSwitch.IsOn
                 ? "Masaüstü simgeleri gizlendi."
                 : "Masaüstü simgeleri gösterildi.", MessageKind.Success);
         }
         catch (Exception ex)
         {
-            AppendMessage($"Masaüstü simgeleri değiştirilemedi: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Masaüstü simgeleri değiştirilemedi: {ex.Message}", MessageKind.Error);
         }
     }
 
@@ -231,13 +241,13 @@ public sealed partial class MainWindow : Window
             var path = Path.Combine(AppContext.BaseDirectory, "Assets", "icons", FolderIconFiles[index]);
             SystemService.ApplyFolderIcon(path);
             var cacheOk = SystemService.RefreshIconCache();
-            AppendMessage(cacheOk
+            ShowStatus(cacheOk
                 ? "Klasör ikonu uygulandı. Görmek için Explorer'ı yeniden başlat."
                 : "Klasör ikonu uygulandı. İkon önbelleği yenilenemedi; Explorer'ı yeniden başlat.", MessageKind.Success);
         }
         catch (Exception ex)
         {
-            AppendMessage($"Klasör ikonu uygulanamadı: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Klasör ikonu uygulanamadı: {ex.Message}", MessageKind.Error);
         }
     }
 
@@ -247,13 +257,13 @@ public sealed partial class MainWindow : Window
         {
             SystemService.RevertFolderIcon();
             var cacheOk = SystemService.RefreshIconCache();
-            AppendMessage(cacheOk
+            ShowStatus(cacheOk
                 ? "Klasör ikonu varsayılana döndü. Görmek için Explorer'ı yeniden başlat."
                 : "Klasör ikonu varsayılana döndü. İkon önbelleği yenilenemedi; Explorer'ı yeniden başlat.", MessageKind.Success);
         }
         catch (Exception ex)
         {
-            AppendMessage($"Klasör ikonu geri alınamadı: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Klasör ikonu geri alınamadı: {ex.Message}", MessageKind.Error);
         }
     }
 
@@ -263,9 +273,9 @@ public sealed partial class MainWindow : Window
     {
         if (_initializing) return;
         if (!SystemService.SetTaskbarVisible(!TaskbarHiddenSwitch.IsOn))
-            AppendMessage("Görev çubuğu penceresi bulunamadı.", MessageKind.Error);
+            ShowStatus("Görev çubuğu penceresi bulunamadı.", MessageKind.Error);
         else
-            AppendMessage(TaskbarHiddenSwitch.IsOn ? "Görev çubuğu gizlendi." : "Görev çubuğu gösterildi.",
+            ShowStatus(TaskbarHiddenSwitch.IsOn ? "Görev çubuğu gizlendi." : "Görev çubuğu gösterildi.",
                 MessageKind.Success);
     }
 
@@ -273,9 +283,9 @@ public sealed partial class MainWindow : Window
     {
         if (_initializing) return;
         if (!SystemService.SetTaskbarAutoHide(TaskbarAutoHideSwitch.IsOn))
-            AppendMessage("Otomatik gizleme ayarı yazılamadı.", MessageKind.Error);
+            ShowStatus("Otomatik gizleme ayarı yazılamadı.", MessageKind.Error);
         else
-            AppendMessage(
+            ShowStatus(
                 $"Otomatik gizleme {(TaskbarAutoHideSwitch.IsOn ? "açık" : "kapalı")}. Uygulamak için Explorer'ı yeniden başlat.",
                 MessageKind.Info);
     }
@@ -286,11 +296,11 @@ public sealed partial class MainWindow : Window
         try
         {
             SystemService.SetTaskbarAlignment(TaskbarAlignCombo.SelectedIndex == 1);
-            AppendMessage("Hizalama kaydedildi. Uygulamak için Explorer'ı yeniden başlat.", MessageKind.Info);
+            ShowStatus("Hizalama kaydedildi. Uygulamak için Explorer'ı yeniden başlat.", MessageKind.Info);
         }
         catch (Exception ex)
         {
-            AppendMessage($"Hizalama değiştirilemedi: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Hizalama değiştirilemedi: {ex.Message}", MessageKind.Error);
         }
     }
 
@@ -300,9 +310,13 @@ public sealed partial class MainWindow : Window
 
         var mode = (SystemService.DockAppearance)Math.Max(0, DockAppearanceCombo.SelectedIndex);
         if (!SystemService.SetDockAppearance(mode))
-            AppendMessage("Görev çubuğu penceresi bulunamadı.", MessageKind.Error);
-        else
-            AppendMessage($"Dock görünümü uygulandı: {mode}", MessageKind.Success);
+        {
+            ShowStatus("Görev çubuğu penceresi bulunamadı.", MessageKind.Error);
+            return;
+        }
+
+        var label = (DockAppearanceCombo.SelectedItem as ComboBoxItem)?.Content as string ?? mode.ToString();
+        ShowStatus($"Dock görünümü uygulandı: {label}", MessageKind.Success);
     }
 
     private void TaskbarSecondsSwitch_Toggled(object sender, RoutedEventArgs e)
@@ -311,11 +325,11 @@ public sealed partial class MainWindow : Window
         try
         {
             SystemService.SetShowSeconds(TaskbarSecondsSwitch.IsOn);
-            AppendMessage("Saniye ayarı kaydedildi. Uygulamak için Explorer'ı yeniden başlat.", MessageKind.Info);
+            ShowStatus("Saniye ayarı kaydedildi. Uygulamak için Explorer'ı yeniden başlat.", MessageKind.Info);
         }
         catch (Exception ex)
         {
-            AppendMessage($"Ayar değiştirilemedi: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Ayar değiştirilemedi: {ex.Message}", MessageKind.Error);
         }
     }
 
@@ -325,34 +339,34 @@ public sealed partial class MainWindow : Window
         try
         {
             SystemService.SetWidgetsButton(TaskbarWidgetsSwitch.IsOn);
-            AppendMessage("Widget ayarı kaydedildi. Uygulamak için Explorer'ı yeniden başlat.", MessageKind.Info);
+            ShowStatus("Widget ayarı kaydedildi. Uygulamak için Explorer'ı yeniden başlat.", MessageKind.Info);
         }
         catch (Exception ex)
         {
-            AppendMessage($"Ayar değiştirilemedi: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Ayar değiştirilemedi: {ex.Message}", MessageKind.Error);
         }
     }
 
     private async void RestartExplorer_Click(object sender, RoutedEventArgs e)
     {
-        AppendMessage("Explorer yeniden başlatılıyor...", MessageKind.Info);
+        ShowStatus("Explorer yeniden başlatılıyor...", MessageKind.Info);
         try
         {
             await SystemService.RestartExplorerAsync();
-            AppendMessage("Explorer yeniden başlatıldı.", MessageKind.Success);
+            ShowStatus("Explorer yeniden başlatıldı.", MessageKind.Success);
         }
         catch (Exception ex)
         {
-            AppendMessage($"Explorer yeniden başlatılamadı: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Explorer yeniden başlatılamadı: {ex.Message}", MessageKind.Error);
         }
     }
 
     private void RefreshIconCache_Click(object sender, RoutedEventArgs e)
     {
         if (SystemService.RefreshIconCache())
-            AppendMessage("İkon önbelleği yenilendi.", MessageKind.Success);
+            ShowStatus("İkon önbelleği yenilendi.", MessageKind.Success);
         else
-            AppendMessage("İkon önbelleği yenilenemedi.", MessageKind.Error);
+            ShowStatus("İkon önbelleği yenilenemedi.", MessageKind.Error);
     }
 
     // ---------- Genel ----------
@@ -363,12 +377,12 @@ public sealed partial class MainWindow : Window
         try
         {
             SystemService.SetStartup(StartupSwitch.IsOn);
-            AppendMessage(StartupSwitch.IsOn ? "WinTune açılışta başlayacak." : "WinTune açılışta başlamayacak.",
+            ShowStatus(StartupSwitch.IsOn ? "WinTune açılışta başlayacak." : "WinTune açılışta başlamayacak.",
                 MessageKind.Success);
         }
         catch (Exception ex)
         {
-            AppendMessage($"Başlangıç ayarı değiştirilemedi: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Başlangıç ayarı değiştirilemedi: {ex.Message}", MessageKind.Error);
         }
     }
 
@@ -406,7 +420,7 @@ public sealed partial class MainWindow : Window
             {
                 UpdateBar.IsOpen = false;
                 if (userInitiated)
-                    AppendMessage("Uygulama güncel; yeni sürüm yok.", MessageKind.Success);
+                    ShowStatus("Uygulama güncel; yeni sürüm yok.", MessageKind.Success);
                 return;
             }
 
@@ -416,12 +430,12 @@ public sealed partial class MainWindow : Window
                 ? "Güncellemeyi indirip kurabilirsin."
                 : info.Notes;
             UpdateBar.IsOpen = true;
-            AppendMessage($"Yeni sürüm bulundu: {info.Version}", MessageKind.Info);
+            ShowStatus($"Yeni sürüm bulundu: {info.Version}", MessageKind.Info);
         }
         catch (Exception ex)
         {
             if (userInitiated)
-                AppendMessage($"Güncelleme denetlenemedi: {ex.Message}", MessageKind.Error);
+                ShowStatus($"Güncelleme denetlenemedi: {ex.Message}", MessageKind.Error);
         }
         finally
         {
@@ -440,13 +454,13 @@ public sealed partial class MainWindow : Window
         {
             var progress = new Progress<double>(p => UpdateProgress.Value = p * 100);
             var path = await UpdateService.DownloadAsync(_pendingUpdate, progress);
-            AppendMessage($"Güncelleme indirildi: {path}. Kurulum açılıyor...", MessageKind.Success);
+            ShowStatus($"Güncelleme indirildi: {path}. Kurulum açılıyor...", MessageKind.Success);
             UpdateService.RunInstaller(path);
             Application.Current.Exit();
         }
         catch (Exception ex)
         {
-            AppendMessage($"Güncelleme indirilemedi: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Güncelleme indirilemedi: {ex.Message}", MessageKind.Error);
             InstallUpdateButton.IsEnabled = true;
             UpdateProgress.Visibility = Visibility.Collapsed;
         }
@@ -464,107 +478,48 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            AppendMessage($"Sıfırlama hatası: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Sıfırlama hatası: {ex.Message}", MessageKind.Error);
             return;
         }
 
         if (errors.Count > 0)
-            AppendMessage($"Bazı adımlar başarısız: {string.Join("; ", errors)}", MessageKind.Error);
+            ShowStatus($"Bazı adımlar başarısız: {string.Join("; ", errors)}", MessageKind.Error);
         else
-            AppendMessage("Ayarlar varsayılana döndü.", MessageKind.Success);
+            ShowStatus("Ayarlar varsayılana döndü.", MessageKind.Success);
 
-        AppendMessage("Explorer yeniden başlatılıyor...", MessageKind.Info);
         try
         {
             await SystemService.RestartExplorerAsync();
-            AppendMessage("Explorer yeniden başlatıldı.", MessageKind.Success);
+            ShowStatus("Ayarlar sıfırlandı ve Explorer yeniden başlatıldı.", MessageKind.Success);
         }
         catch (Exception ex)
         {
-            AppendMessage($"Explorer yeniden başlatılamadı: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Ayarlar sıfırlandı ama Explorer yeniden başlatılamadı: {ex.Message}", MessageKind.Error);
         }
     }
 
-    // ---------- Günlük ----------
+    // ---------- Durum çubuğu ----------
 
-    private void ClearLog_Click(object sender, RoutedEventArgs e) => ClearLog();
-
-    private void ClearLog()
+    private void ShowStatus(string text, MessageKind kind)
     {
-        LogPanel.Children.Clear();
-        _logLines.Clear();
-    }
-
-    private void LogArea_RightTapped(object sender, RightTappedRoutedEventArgs e)
-    {
-        var flyout = new MenuFlyout();
-
-        var copy = new MenuFlyoutItem
+        StatusText.Text = text;
+        StatusText.Foreground = new SolidColorBrush(kind switch
         {
-            Text = "Tümünü kopyala",
-            Icon = new FontIcon { Glyph = "\uE8C8" }
+            MessageKind.Success => Hex(0xFF16A34A),
+            MessageKind.Error => Hex(0xFFDC2626),
+            _ => Hex(RootGrid.ActualTheme == ElementTheme.Dark ? 0xFF9CA3AFu : 0xFF6B7280u)
+        });
+
+        StatusIcon.Glyph = kind switch
+        {
+            MessageKind.Success => "\uE73E",
+            MessageKind.Error => "\uE7BA",
+            _ => "\uE946"
         };
-        copy.Click += (_, _) => ClipboardService.SetText(string.Join(Environment.NewLine, _logLines));
+        StatusIcon.Foreground = StatusText.Foreground;
 
-        var clear = new MenuFlyoutItem
-        {
-            Text = "Günlüğü temizle",
-            Icon = new FontIcon { Glyph = "\uE74D" }
-        };
-        clear.Click += (_, _) => ClearLog();
-
-        flyout.Items.Add(copy);
-        flyout.Items.Add(clear);
-        flyout.ShowAt((FrameworkElement)sender, new FlyoutShowOptions { Position = e.GetPosition((UIElement)sender) });
-    }
-
-    private void AppendMessage(string text, MessageKind kind)
-    {
-        _logLines.Add(text);
-
-        var isDark = RootGrid.ActualTheme == ElementTheme.Dark;
-        var (background, foreground, accent) = kind switch
-        {
-            MessageKind.Success => isDark
-                ? (Hex(0xFF1F2937), Hex(0xFFF3F4F6), Hex(0xFF22C55E))
-                : (Hex(0xFFF9FAFB), Hex(0xFF111827), Hex(0xFF16A34A)),
-            MessageKind.Error => isDark
-                ? (Hex(0xFF3B1214), Hex(0xFFFECACA), Hex(0xFFEF4444))
-                : (Hex(0xFFFFF1F2), Hex(0xFF991B1B), Hex(0xFFDC2626)),
-            _ => (Hex(0x00000000), isDark ? Hex(0xFF9CA3AF) : Hex(0xFF6B7280), Hex(0x00000000))
-        };
-
-        var textBlock = new TextBlock
-        {
-            Text = text,
-            TextWrapping = TextWrapping.Wrap,
-            FontFamily = new FontFamily("Consolas"),
-            FontSize = 12,
-            IsTextSelectionEnabled = true,
-            Foreground = new SolidColorBrush(foreground)
-        };
-
-        var bubble = new Border
-        {
-            Child = textBlock,
-            Background = new SolidColorBrush(background),
-            CornerRadius = new CornerRadius(8),
-            Padding = new Thickness(10, 5, 10, 5),
-            Margin = new Thickness(0, 1, 0, 1)
-        };
-
-        if (accent.A != 0)
-        {
-            bubble.BorderBrush = new SolidColorBrush(accent);
-            bubble.BorderThickness = new Thickness(3, 0, 0, 0);
-        }
-
-        LogPanel.Children.Add(bubble);
-        if (LogPanel.Children.Count > 200)
-            LogPanel.Children.RemoveAt(0);
-
-        LogScrollViewer.UpdateLayout();
-        LogScrollViewer.ChangeView(null, LogScrollViewer.ScrollableHeight, null, true);
+        _statusTimer.Stop();
+        _statusTimer.Start();
     }
 
     private static Color Hex(uint argb) =>
