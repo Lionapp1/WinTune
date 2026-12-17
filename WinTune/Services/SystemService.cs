@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32;
 
-namespace WindowsAutomationBot.Services;
+namespace WinTune.Services;
 
 /// <summary>Windows kişiselleştirme: duvar kağıdı, tema, vurgu rengi, görev çubuğu, başlangıç.</summary>
 public static class SystemService
@@ -20,6 +20,7 @@ public static class SystemService
     private const string PersonalizeKey = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValueName = "WinTune";
+    // Eski sürümlerden kalan registry kaydını temizlemek için (geriye dönük uyumluluk).
     private const string LegacyRunValueName = "WindowsAutomationBot";
 
     public static bool IsWindows11 => Environment.OSVersion.Version.Build >= 22000;
@@ -282,7 +283,7 @@ public static class SystemService
 
         var dir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "WindowsAutomationBot");
+            "WinTune");
         Directory.CreateDirectory(dir);
         var target = Path.Combine(dir, "folder.ico");
         File.Copy(iconPath, target, overwrite: true);

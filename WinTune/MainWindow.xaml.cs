@@ -5,9 +5,9 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
-using WindowsAutomationBot.Services;
+using WinTune.Services;
 
-namespace WindowsAutomationBot;
+namespace WinTune;
 
 public sealed partial class MainWindow : Window
 {
@@ -522,9 +522,6 @@ public sealed partial class MainWindow : Window
             ShowStatus($"Başlangıç ayarı değiştirilemedi: {ex.Message}", MessageKind.Error);
         }
     }
-
-    private void OpenPersonalizationSettings_Click(object sender, RoutedEventArgs e) =>
-        OpenSettingsPage("ms-settings:personalization");
 
     private void OpenTaskbarSettings_Click(object sender, RoutedEventArgs e) =>
         OpenSettingsPage("ms-settings:taskbar");

@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace WindowsAutomationBot.Services;
+namespace WinTune.Services;
 
 public sealed record UpdateInfo(Version Version, string DownloadUrl, string Notes);
 
@@ -9,7 +9,7 @@ public sealed record ReleaseNote(string Tag, string Name, DateTimeOffset? Publis
 /// <summary>GitHub Releases üzerinden sürüm denetimi ve kurulum paketi indirme.</summary>
 public static class UpdateService
 {
-    private const string RepoApi = "https://api.github.com/repos/Lionapp1/WindowsAutomationBot";
+    private const string RepoApi = "https://api.github.com/repos/Lionapp1/WinTune";
 
     public static Version CurrentVersion
     {

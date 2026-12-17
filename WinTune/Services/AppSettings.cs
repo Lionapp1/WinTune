@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace WindowsAutomationBot.Services;
+namespace WinTune.Services;
 
 /// <summary>Kullanıcı tercihlerini kalıcı olarak saklar (%LOCALAPPDATA%\WinTune).</summary>
 public static class AppSettings

@@ -4,7 +4,7 @@
 
 **Windows için modern, yerel ve açık kaynaklı sistem yönetim merkezi.**
 
-[![Build EXE](https://github.com/Lionapp1/WindowsAutomationBot/actions/workflows/build.yml/badge.svg)](https://github.com/Lionapp1/WindowsAutomationBot/actions/workflows/build.yml)
+[![Build EXE](https://github.com/Lionapp1/WinTune/actions/workflows/build.yml/badge.svg)](https://github.com/Lionapp1/WinTune/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D4.svg)](https://www.microsoft.com/windows)
 
@@ -69,7 +69,7 @@ Kurulum **kullanıcı bazlıdır** (`%LOCALAPPDATA%\WinTune`); yönetici izni (U
 ## Kurulum
 
 ### Kurulum Paketi (Önerilen)
-[Son sürümü indirin](https://github.com/Lionapp1/WindowsAutomationBot/releases/latest) → `WinTune-Setup.exe` dosyasını çalıştırın. Başlat menüsü ve masaüstü kısayolları ile birlikte gelir; Windows ayarlarından kaldırılabilir.
+[Son sürümü indirin](https://github.com/Lionapp1/WinTune/releases/latest) → `WinTune-Setup.exe` dosyasını çalıştırın. Başlat menüsü ve masaüstü kısayolları ile birlikte gelir; Windows ayarlarından kaldırılabilir.
 
 ### Taşınabilir Sürüm
 `WinTune-win-x64.zip` dosyasını indirip `WinTune.exe`'yi doğrudan çalıştırın. Kurulum gerektirmez.
@@ -78,11 +78,11 @@ Kurulum **kullanıcı bazlıdır** (`%LOCALAPPDATA%\WinTune`); yönetici izni (U
 **Gereksinimler:** Windows 10 (17763+) veya Windows 11 · [Visual Studio 2022](https://visualstudio.microsoft.com/) (`.NET desktop development` ve `Windows application development` iş yükleri)
 
 ```powershell
-git clone https://github.com/Lionapp1/WindowsAutomationBot.git
-cd WindowsAutomationBot
+git clone https://github.com/Lionapp1/WinTune.git
+cd WinTune
 ```
 
-`WindowsAutomationBot.sln` dosyasını Visual Studio ile açın, `x64` hedefini seçin ve `F5` tuşuna basın.
+`WinTune.sln` dosyasını Visual Studio ile açın, `x64` hedefini seçin ve `F5` tuşuna basın.
 
 ---
 
@@ -102,20 +102,23 @@ Sürüm numarası otomatik hesaplanır (`1.0.<çalışma numarası>`); etiket pu
 ## Proje Yapısı
 
 ```
-WindowsAutomationBot/
-├── .github/workflows/build.yml        # CI: derleme, paketleme, release
-├── installer/WindowsAutomationBot.iss # Inno Setup kurulum betiği
-├── WindowsAutomationBot.sln
-└── WindowsAutomationBot/
-    ├── App.xaml / App.xaml.cs          # Uygulama girişi
-    ├── MainWindow.xaml / .cs           # Arayüz ve etkileşim mantığı
+WinTune/
+├── .github/workflows/build.yml         # CI: derleme, paketleme, sürüm notları, release
+├── installer/WinTune.iss               # Inno Setup kurulum betiği (kullanıcı bazlı)
+├── WinTune.sln
+└── WinTune/
+    ├── App.xaml / App.xaml.cs           # Uygulama girişi
+    ├── MainWindow.xaml / MainWindow.xaml.cs  # Arayüz ve etkileşim mantığı
+    ├── WinTune.csproj                   # Proje yapılandırması (.NET 8 / WinUI 3)
+    ├── app.manifest
     ├── Assets/
-    │   ├── app.ico, appicon.png        # Uygulama ikonu (W monogramı)
-    │   └── icons/folder-*.ico          # Klasör ikon seti
+    │   ├── app.ico, appicon.png         # Uygulama ikonu (W monogramı)
+    │   └── icons/folder-*.ico           # Klasör ikon seti
     └── Services/
-        ├── SystemService.cs            # Tema, görev çubuğu, ikon, sıfırlama
-        ├── StoreService.cs             # winget kataloğu, kurulum/kaldırma
-        └── UpdateService.cs            # Sürüm denetimi ve indirme
+        ├── AppSettings.cs               # Kalıcı kullanıcı tercihleri
+        ├── SystemService.cs             # Tema, görev çubuğu, ikon, sıfırlama
+        ├── StoreService.cs              # winget kataloğu, kurulum/kaldırma
+        └── UpdateService.cs             # Sürüm denetimi, indirme, sessiz kurulum
 ```
 
 ---

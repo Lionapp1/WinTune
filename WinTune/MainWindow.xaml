@@ -1,5 +1,5 @@
 <Window
-    x:Class="WindowsAutomationBot.MainWindow"
+    x:Class="WinTune.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -473,12 +473,9 @@
                                                   OnContent="Açık" OffContent="Kapalı"
                                                   Toggled="StartupSwitch_Toggled"/>
 
-                                    <Button Click="OpenPersonalizationSettings_Click">
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <FontIcon Glyph="&#xE713;" FontSize="12"/>
-                                            <TextBlock Text="Windows kişiselleştirme ayarlarını aç"/>
-                                        </StackPanel>
-                                    </Button>
+                                    <TextBlock Text="Uygulamanın açılışta otomatik çalışması tercihiniz %LOCALAPPDATA%\WinTune\settings.json dosyasında saklanır."
+                                               FontSize="12" TextWrapping="Wrap"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                 </StackPanel>
                             </Border>
 
@@ -499,13 +496,13 @@
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                         </StackPanel>
                                     </StackPanel>
-                                    <TextBlock Text="Görev çubuğu, masaüstü simgeleri, klasör ikonları ve başlangıç ayarlarını Windows varsayılanlarına döndürür. Tema ve duvar kağıdınız korunur; işlem sonrasında Explorer yeniden başlatılır."
+                                    <TextBlock Text="WinTune'un değiştirdiği sistem ayarlarını orijinal değerlerine geri döndürür. Kişisel dosyalarınız, temanız ve duvar kağıdınız etkilenmez. İşlem sonrasında Explorer yeniden başlatılır."
                                                FontSize="12" TextWrapping="Wrap"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                     <Button Click="ResetDefaults_Click">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <FontIcon Glyph="&#xE7A7;" FontSize="12"/>
-                                            <TextBlock Text="Varsayılana dön"/>
+                                            <TextBlock Text="Ayarları sıfırla"/>
                                         </StackPanel>
                                     </Button>
                                 </StackPanel>
@@ -582,7 +579,7 @@
                                     <TextBlock x:Name="OsText" FontSize="12" TextWrapping="Wrap"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                     <HyperlinkButton Content="GitHub deposunu ziyaret et →"
-                                                     NavigateUri="https://github.com/Lionapp1/WindowsAutomationBot"/>
+                                                     NavigateUri="https://github.com/Lionapp1/WinTune"/>
                                 </StackPanel>
                             </Border>
 

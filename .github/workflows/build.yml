@@ -42,11 +42,11 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Restore
-        run: dotnet restore WindowsAutomationBot/WindowsAutomationBot.csproj -p:Platform=x64
+        run: dotnet restore WinTune/WinTune.csproj -p:Platform=x64
 
       - name: Publish (win-x64, self-contained)
         run: >
-          dotnet publish WindowsAutomationBot/WindowsAutomationBot.csproj
+          dotnet publish WinTune/WinTune.csproj
           -c Release
           -r win-x64
           --self-contained true
@@ -64,7 +64,7 @@ jobs:
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=${{ steps.version.outputs.value }}" "installer\WindowsAutomationBot.iss"
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=${{ steps.version.outputs.value }}" "installer\WinTune.iss"
 
       - name: Upload exe artifact
         uses: actions/upload-artifact@v7
@@ -140,9 +140,9 @@ jobs:
           }
 
           $n.Add("---")
-          $n.Add("**Kurulum:** [WinTune-Setup.exe](https://github.com/Lionapp1/WindowsAutomationBot/releases/download/v$version/WinTune-Setup.exe) · ")
+          $n.Add("**Kurulum:** [WinTune-Setup.exe](https://github.com/Lionapp1/WinTune/releases/download/v$version/WinTune-Setup.exe) · ")
           if ($prev) {
-            $n.Add("**Değişiklikler:** [$prev...v$version](https://github.com/Lionapp1/WindowsAutomationBot/compare/$prev...v$version)")
+            $n.Add("**Değişiklikler:** [$prev...v$version](https://github.com/Lionapp1/WinTune/compare/$prev...v$version)")
           }
 
           $n -join "`n" | Out-File -FilePath release_notes.md -Encoding utf8

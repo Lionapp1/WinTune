@@ -1,6 +1,6 @@
 using Microsoft.UI.Xaml;
 
-namespace WindowsAutomationBot;
+namespace WinTune;
 
 public partial class App : Application
 {

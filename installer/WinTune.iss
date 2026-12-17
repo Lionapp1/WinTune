@@ -1,5 +1,5 @@
 ; WinTune - Inno Setup kurulum betiği
-; Derlemek için: ISCC.exe installer\WindowsAutomationBot.iss
+; Derlemek için: ISCC.exe installer\WinTune.iss
 
 #define AppName "WinTune"
 #define AppExeName "WinTune.exe"
@@ -18,7 +18,7 @@ DefaultGroupName={#AppName}
 UninstallDisplayIcon={app}\{#AppExeName}
 OutputDir=Output
 OutputBaseFilename=WinTune-Setup
-SetupIconFile=..\WindowsAutomationBot\Assets\app.ico
+SetupIconFile=..\WinTune\Assets\app.ico
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

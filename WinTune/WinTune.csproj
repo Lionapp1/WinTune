@@ -4,7 +4,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
-    <RootNamespace>WindowsAutomationBot</RootNamespace>
+    <RootNamespace>WinTune</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Platforms>x64</Platforms>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
@@ -15,11 +15,11 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Product>Windows Automation Bot</Product>
+    <Product>WinTune</Product>
     <Company>Lionapp1</Company>
     <Authors>Lionapp1</Authors>
     <Version>1.0.0</Version>
-    <Description>Yerel, offline Windows otomasyon asistanı</Description>
+    <Description>Windows için modern, yerel ve açık kaynaklı sistem yönetim merkezi</Description>
   </PropertyGroup>
 
   <ItemGroup>

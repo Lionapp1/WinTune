@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace WindowsAutomationBot.Services;
+namespace WinTune.Services;
 
 public sealed record StoreApp(string Name, string Description, string WingetId);
 
