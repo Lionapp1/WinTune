@@ -127,9 +127,22 @@ public static class UpdateService
         return path;
     }
 
-    public static void RunInstaller(string path) =>
-        System.Diagnostics.Process.Start(
-            new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+    /// <summary>
+    /// Kurulum paketini sessiz modda başlatır. Inno Setup anahtarları:
+    /// /VERYSILENT  - sihirbaz penceresi gösterilmez
+    /// /NORESTART   - kurulum sonrası PC yeniden başlatılmaz
+    /// /SP-         - "kurulum hazırlanıyor" ekranı atlanır
+    /// /CLOSEAPPLICATIONS - çalışan uygulamayı otomatik kapatır
+    /// </summary>
+    public static void RunInstaller(string path)
+    {
+        var psi = new System.Diagnostics.ProcessStartInfo(path)
+        {
+            UseShellExecute = true,
+            Arguments = "/VERYSILENT /NORESTART /SP- /CLOSEAPPLICATIONS"
+        };
+        System.Diagnostics.Process.Start(psi);
+    }
 
     private static HttpClient CreateClient()
     {

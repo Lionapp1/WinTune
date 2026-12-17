@@ -12,7 +12,8 @@ AppId={{6C1B0E52-8F0D-4A1B-9C6E-2D7A5B3F1E90}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher=Lionapp1
-DefaultDirName={autopf}\WinTune
+; Kullanıcı bazlı kurulum: yönetici izni (UAC) gerekmez; böylece sessiz arka plan güncellemesi mümkün olur.
+DefaultDirName={localappdata}\WinTune
 DefaultGroupName={#AppName}
 UninstallDisplayIcon={app}\{#AppExeName}
 OutputDir=Output
@@ -23,7 +24,8 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-PrivilegesRequired=admin
+PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=commandline
 MinVersion=10.0.17763
 DisableProgramGroupPage=yes
 

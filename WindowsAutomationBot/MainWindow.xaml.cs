@@ -158,11 +158,22 @@ public sealed partial class MainWindow : Window
             HiddenFilesSwitch.IsOn = SystemService.GetShowHiddenFiles();
             CheckBoxesSwitch.IsOn = SystemService.GetItemCheckBoxes();
             StartupSwitch.IsOn = SystemService.IsStartupEnabled();
+            AutoUpdateSwitch.IsOn = AppSettings.AutoUpdateEnabled;
         }
         finally
         {
             _initializing = false;
         }
+    }
+
+    private void AutoUpdateSwitch_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_initializing) return;
+        AppSettings.AutoUpdateEnabled = AutoUpdateSwitch.IsOn;
+        ShowStatus(AutoUpdateSwitch.IsOn
+                ? "Otomatik güncelleme açıldı — yeni sürümler arka planda kurulacak."
+                : "Otomatik güncelleme kapatıldı — güncellemeleri manuel denetleyebilirsiniz.",
+            MessageKind.Success);
     }
 
     // ---------- Görünüm ----------
@@ -551,9 +562,20 @@ public sealed partial class MainWindow : Window
             }
 
             _pendingUpdate = info;
+
+            // Otomatik güncelleme açıksa (açılıştaki sessiz denetimde) doğrudan uygula:
+            // arka planda indir, sessizce kur, uygulamayı kapat. Yeniden açılınca yeni sürüm çalışır.
+            if (!userInitiated && AppSettings.AutoUpdateEnabled)
+            {
+                ShowStatus($"Yeni sürüm bulundu (v{info.Version}) — arka planda güncelleniyor...", MessageKind.Info);
+                await ApplyUpdateAsync();
+                return;
+            }
+
+            // Manuel denetimde kullanıcıya onay verir; "Şimdi güncelle" tek tıkla aynı akışı başlatır.
             UpdateBar.Title = $"Yeni sürüm kullanıma hazır: v{info.Version}";
             UpdateBar.Message = string.IsNullOrWhiteSpace(info.Notes)
-                ? "En son sürümü indirip kurmak için aşağıdaki düğmeyi kullanın."
+                ? "Güncellemeyi indirip sessizce kurmak için aşağıdaki düğmeyi kullanın."
                 : info.Notes;
             UpdateBar.IsOpen = true;
             ShowStatus($"Yeni sürüm bulundu — v{info.Version} indirilmeye hazır.", MessageKind.Info);
@@ -562,6 +584,7 @@ public sealed partial class MainWindow : Window
         {
             if (userInitiated)
                 ShowStatus($"Güncelleme denetlenemedi: {ex.Message}", MessageKind.Error);
+            // Sessiz denetimde hata olursa sessizce geç — kullanıcıyı rahatsız etme.
         }
         finally
         {
@@ -569,25 +592,38 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async void InstallUpdate_Click(object sender, RoutedEventArgs e)
+    private async void InstallUpdate_Click(object sender, RoutedEventArgs e) => await ApplyUpdateAsync();
+
+    /// <summary>
+    /// Güncellemeyi arka planda indirir, sessiz kurulumu başlatır ve uygulamayı kapatır.
+    /// Kullanıcı uygulamayı yeniden açtığında yeni sürüm çalışır.
+    /// </summary>
+    private async Task ApplyUpdateAsync()
     {
         if (_pendingUpdate is null)
             return;
 
         InstallUpdateButton.IsEnabled = false;
+        CheckUpdatesButton.IsEnabled = false;
+        AutoUpdateSwitch.IsEnabled = false;
         UpdateProgress.Visibility = Visibility.Visible;
+
         try
         {
+            ShowStatus("Güncelleme arka planda indiriliyor...", MessageKind.Info);
             var progress = new Progress<double>(p => UpdateProgress.Value = p * 100);
             var path = await UpdateService.DownloadAsync(_pendingUpdate, progress);
-            ShowStatus($"Güncelleme indirildi: {path}. Kurulum açılıyor...", MessageKind.Success);
+
+            ShowStatus("Güncelleme indirildi. Sessizce kuruluyor; uygulama kapanacak...", MessageKind.Success);
             UpdateService.RunInstaller(path);
             Application.Current.Exit();
         }
         catch (Exception ex)
         {
-            ShowStatus($"Güncelleme indirilemedi: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Güncelleme uygulanamadı: {ex.Message}", MessageKind.Error);
             InstallUpdateButton.IsEnabled = true;
+            CheckUpdatesButton.IsEnabled = true;
+            AutoUpdateSwitch.IsEnabled = true;
             UpdateProgress.Visibility = Visibility.Collapsed;
         }
     }

@@ -409,9 +409,15 @@
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                         </StackPanel>
                                     </StackPanel>
-                                    <TextBlock Text="Yeni sürümler GitHub üzerinden otomatik denetlenir. Güncelleme bulunduğunda paket uygulama içinden güvenle indirilip başlatılır."
+                                    <TextBlock Text="Yeni sürümler otomatik denetlenir. Güncelleme bulunduğunda paket arka planda indirilir ve sessizce kurulur; uygulamayı yeniden açtığınızda yeni sürüm çalışır."
                                                FontSize="12" TextWrapping="Wrap"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                                    <ToggleSwitch x:Name="AutoUpdateSwitch"
+                                                  Header="Otomatik güncelleme"
+                                                  OnContent="Açık — sürüm çıkınca kendiliğinden güncellenir"
+                                                  OffContent="Kapalı — yalnızca manuel denetim"
+                                                  Toggled="AutoUpdateSwitch_Toggled"/>
 
                                     <Grid>
                                         <TextBlock x:Name="VersionText" VerticalAlignment="Center" FontSize="12"
@@ -436,7 +442,7 @@
                                                         Style="{StaticResource AccentButtonStyle}">
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                                         <FontIcon Glyph="&#xE896;" FontSize="12"/>
-                                                        <TextBlock Text="İndir ve kur"/>
+                                                        <TextBlock Text="Şimdi güncelle"/>
                                                     </StackPanel>
                                                 </Button>
                                             </StackPanel>
