@@ -57,7 +57,12 @@ GitHub Releases üzerinden tüm sürüm notları; madde madde düzenlenmiş, sü
 
 ## Otomatik Güncelleme
 
-Her başarılı `main` push'unda GitHub Actions Windows ortamında uygulamayı derler ve yeni bir sürüm (`v1.0.<build>`) yayımlar. Uygulama açılışta sessizce en son sürümü denetler; yeni bir sürüm varsa Ayarlar ekranında bildirim gösterir. **İndir ve kur** düğmesi kurulum paketini indirip başlatır.
+Her başarılı `main` push'unda GitHub Actions Windows ortamında uygulamayı derler ve yeni bir sürüm (`v1.0.<build>`) yayımlar.
+
+- **Otomatik mod (varsayılan açık):** Uygulama açılışta sessizce en son sürümü denetler; yeni sürüm varsa paketi **arka planda indirir**, **sessizce kurar** ve kapanır. Uygulamayı yeniden açtığınızda yeni sürüm çalışır — hiçbir pencereye tıklamanız gerekmez.
+- **Manuel mod:** **Ayarlar → Yazılım Güncellemesi** bölümündeki *Otomatik güncelleme* anahtarını kapatın. Yeni sürüm bulunduğunda bildirim gösterilir; **Şimdi güncelle** düğmesi aynı arka plan akışını tek tıkla başlatır.
+
+Kurulum **kullanıcı bazlıdır** (`%LOCALAPPDATA%\WinTune`); yönetici izni (UAC) gerektirmez, bu sayede güncelleme tamamen sessiz çalışır. Tercihiniz `%LOCALAPPDATA%\WinTune\settings.json` dosyasında saklanır.
 
 ---
 
