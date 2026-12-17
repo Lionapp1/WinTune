@@ -64,10 +64,11 @@ public sealed partial class MainWindow : Window
 
         RootGrid.Loaded += (_, _) =>
         {
-            VersionText.Text = $"Mevcut sürüm: {UpdateService.CurrentVersion}";
-            NewsVersionText.Text = $"Mevcut sürüm: {UpdateService.CurrentVersion}";
-            OsText.Text = $"Sistem: Windows {Environment.OSVersion.Version} " +
-                          $"({(SystemService.IsWindows11 ? "Windows 11" : "Windows 10")})";
+            VersionText.Text = $"Mevcut sürüm: v{UpdateService.CurrentVersion}";
+            NewsVersionText.Text = $"Mevcut sürüm: v{UpdateService.CurrentVersion}";
+            AboutVersionText.Text = $"v{UpdateService.CurrentVersion}";
+            OsText.Text = $"Çalışma ortamı: Windows {Environment.OSVersion.Version} · " +
+                          $"{(SystemService.IsWindows11 ? "Windows 11" : "Windows 10")}";
 
             if (!SystemService.IsWindows11)
             {
@@ -78,7 +79,7 @@ public sealed partial class MainWindow : Window
 
             LoadSettings();
             UpdateHomeSummary();
-            ShowStatus("Hazır. Ayarlar seçtiğinde anında uygulanır.", MessageKind.Info);
+            ShowStatus("WinTune hazır. Soldaki menüden mağaza, yenilikler ve ayarlara erişebilirsiniz.", MessageKind.Info);
 
             // Sessiz güncelleme denetimi (internet yoksa sorun çıkarmaz).
             _ = CheckForUpdatesAsync(userInitiated: false);
@@ -132,7 +133,9 @@ public sealed partial class MainWindow : Window
     private void UpdateHomeSummary()
     {
         HomeSystemText.Text =
-            $"Windows {Environment.OSVersion.Version} · {(SystemService.IsWindows11 ? "Windows 11" : "Windows 10")} · WinTune {UpdateService.CurrentVersion}";
+            $"{(SystemService.IsWindows11 ? "Windows 11" : "Windows 10")} · " +
+            $"Derleme {Environment.OSVersion.Version} · WinTune v{UpdateService.CurrentVersion} · " +
+            $"{(StoreService.Catalog.Count)} onaylı uygulama hazır";
     }
 
     // ---------- Ayarları yükle ----------
@@ -498,7 +501,9 @@ public sealed partial class MainWindow : Window
         try
         {
             SystemService.SetStartup(StartupSwitch.IsOn);
-            ShowStatus(StartupSwitch.IsOn ? "WinTune açılışta başlayacak." : "WinTune açılışta başlamayacak.",
+            ShowStatus(StartupSwitch.IsOn
+                    ? "WinTune artık Windows açılışında otomatik çalışacak."
+                    : "WinTune açılışta otomatik çalışmayacak.",
                 MessageKind.Success);
         }
         catch (Exception ex)
@@ -541,17 +546,17 @@ public sealed partial class MainWindow : Window
             {
                 UpdateBar.IsOpen = false;
                 if (userInitiated)
-                    ShowStatus("Uygulama güncel; yeni sürüm yok.", MessageKind.Success);
+                    ShowStatus("Uygulamanız güncel — yeni bir sürüm bulunmuyor.", MessageKind.Success);
                 return;
             }
 
             _pendingUpdate = info;
-            UpdateBar.Title = $"Yeni sürüm mevcut: {info.Version}";
+            UpdateBar.Title = $"Yeni sürüm kullanıma hazır: v{info.Version}";
             UpdateBar.Message = string.IsNullOrWhiteSpace(info.Notes)
-                ? "Güncellemeyi indirip kurabilirsin."
+                ? "En son sürümü indirip kurmak için aşağıdaki düğmeyi kullanın."
                 : info.Notes;
             UpdateBar.IsOpen = true;
-            ShowStatus($"Yeni sürüm bulundu: {info.Version}", MessageKind.Info);
+            ShowStatus($"Yeni sürüm bulundu — v{info.Version} indirilmeye hazır.", MessageKind.Info);
         }
         catch (Exception ex)
         {
@@ -604,18 +609,18 @@ public sealed partial class MainWindow : Window
         }
 
         if (errors.Count > 0)
-            ShowStatus($"Bazı adımlar başarısız: {string.Join("; ", errors)}", MessageKind.Error);
+            ShowStatus($"Bazı adımlar tamamlanamadı: {string.Join("; ", errors)}", MessageKind.Error);
         else
-            ShowStatus("Ayarlar varsayılana döndü.", MessageKind.Success);
+            ShowStatus("Sistem ayarları varsayılan değerlerine döndürüldü.", MessageKind.Success);
 
         try
         {
             await SystemService.RestartExplorerAsync();
-            ShowStatus("Ayarlar sıfırlandı ve Explorer yeniden başlatıldı.", MessageKind.Success);
+            ShowStatus("Sistem ayarları sıfırlandı ve Explorer yeniden başlatıldı.", MessageKind.Success);
         }
         catch (Exception ex)
         {
-            ShowStatus($"Ayarlar sıfırlandı ama Explorer yeniden başlatılamadı: {ex.Message}", MessageKind.Error);
+            ShowStatus($"Ayarlar sıfırlandı, ancak Explorer yeniden başlatılamadı: {ex.Message}", MessageKind.Error);
         }
     }
 
@@ -634,9 +639,20 @@ public sealed partial class MainWindow : Window
         foreach (var button in _storeButtons)
             button.IsEnabled = _wingetAvailable;
 
-        WingetNote.Text = _wingetAvailable
-            ? "Kurulumlar winget üzerinden yapılır. Bazı uygulamalar yönetici izni isteyebilir."
-            : "winget bulunamadı (Microsoft Store → App Installer gerekli). Kur düğmeleri devre dışı.";
+        if (_wingetAvailable)
+        {
+            WingetStatusIcon.Glyph = "\uE73E";
+            WingetStatusIcon.Foreground = new SolidColorBrush(Hex(0xFF16A34A));
+            WingetNote.Text = "winget hazır · Kurulumlar Microsoft'un paket yöneticisi üzerinden güvenle gerçekleştirilir. " +
+                              "Bazı uygulamalar yönetici izni isteyebilir.";
+        }
+        else
+        {
+            WingetStatusIcon.Glyph = "\uE7BA";
+            WingetStatusIcon.Foreground = new SolidColorBrush(Hex(0xFFDC2626));
+            WingetNote.Text = "winget kullanılamıyor · Mağaza özelliklerini etkinleştirmek için " +
+                              "Microsoft Store üzerinden App Installer uygulamasını kurun ve sayfayı yenileyin.";
+        }
     }
 
     private void BuildStoreList(string filter = "")
@@ -753,11 +769,11 @@ public sealed partial class MainWindow : Window
             var exitCode = await StoreService.InstallAsync(wingetId, line =>
                 _dispatcher.TryEnqueue(() => AppendStoreOutput(output, line)));
 
-            button.Content = exitCode == 0 ? "Kuruldu" : "Tekrar dene";
+            button.Content = exitCode == 0 ? "✓ Kuruldu" : "Tekrar dene";
             button.IsEnabled = true;
             ShowStatus(exitCode == 0
-                    ? $"{wingetId} kuruldu."
-                    : $"{wingetId} kurulumu bitti (çıkış kodu {exitCode}); zaten kurulu olabilir.",
+                    ? $"{wingetId} başarıyla kuruldu."
+                    : $"{wingetId} kurulumu tamamlandı (çıkış kodu {exitCode}); uygulama zaten kurulu olabilir.",
                 exitCode == 0 ? MessageKind.Success : MessageKind.Error);
         }
         catch (Exception ex)
@@ -805,8 +821,8 @@ public sealed partial class MainWindow : Window
                 _dispatcher.TryEnqueue(() => AppendStoreOutput(output, line)));
 
             ShowStatus(exitCode == 0
-                    ? $"{wingetId} kaldırıldı."
-                    : $"{wingetId} kaldırma bitti (çıkış kodu {exitCode}); kurulu olmayabilir.",
+                    ? $"{wingetId} sistemden kaldırıldı."
+                    : $"{wingetId} kaldırma işlemi tamamlandı (çıkış kodu {exitCode}); uygulama zaten kurulu olmayabilir.",
                 exitCode == 0 ? MessageKind.Success : MessageKind.Error);
         }
         catch (Exception ex)
@@ -829,7 +845,7 @@ public sealed partial class MainWindow : Window
             return;
 
         _newsLoading = true;
-        NewsStatus.Text = "Sürüm notları yükleniyor...";
+        NewsStatus.Text = "Son sürümler yükleniyor...";
         if (force)
             ReleasesList.Children.Clear();
 
@@ -837,52 +853,95 @@ public sealed partial class MainWindow : Window
         {
             var releases = await UpdateService.GetReleasesAsync();
             _newsLoaded = true;
-            NewsStatus.Text = releases.Count == 0 ? "Henüz yayınlanmış sürüm notu yok." : string.Empty;
+            NewsStatus.Text = releases.Count == 0 ? "Henüz yayınlanmış bir sürüm notu bulunmuyor." : string.Empty;
 
             var isDark = RootGrid.ActualTheme == ElementTheme.Dark;
             var secondary = new SolidColorBrush(isDark ? Hex(0xFF9CA3AF) : Hex(0xFF6B7280));
+            var accent = new SolidColorBrush(Hex(0xFF2563EB));
 
             ReleasesList.Children.Clear();
             foreach (var release in releases)
             {
-                var stack = new StackPanel { Spacing = 4 };
-                stack.Children.Add(new TextBlock
+                var stack = new StackPanel { Spacing = 8 };
+
+                // Sürüm başlığı + tarih
+                var header = new Grid { ColumnSpacing = 8 };
+                header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var title = new TextBlock
                 {
                     Text = release.Name,
-                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
-                });
+                    FontSize = 15,
+                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                    TextWrapping = TextWrapping.Wrap
+                };
+                Grid.SetColumn(title, 0);
+                header.Children.Add(title);
+
+                // Sürüm etiketi
+                var tag = new Border
+                {
+                    Background = accent,
+                    CornerRadius = new CornerRadius(6),
+                    Padding = new Thickness(8, 3, 8, 3),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Child = new TextBlock
+                    {
+                        Text = release.Tag,
+                        FontSize = 11,
+                        Foreground = new SolidColorBrush(Hex(0xFFFFFFFF))
+                    }
+                };
+                Grid.SetColumn(tag, 1);
+                header.Children.Add(tag);
+                stack.Children.Add(header);
 
                 if (release.PublishedAt is { } date)
                     stack.Children.Add(new TextBlock
                     {
-                        Text = date.LocalDateTime.ToString("d MMM yyyy HH:mm"),
+                        Text = $"Yayınlandı: {date.LocalDateTime.ToString("d MMMM yyyy, HH:mm")}",
                         FontSize = 11,
                         Foreground = secondary
                     });
 
                 if (!string.IsNullOrWhiteSpace(release.Body))
-                    stack.Children.Add(new TextBlock
+                {
+                    // Notları satırlara ayır, madde işaretiyle göster
+                    var notes = new StackPanel { Spacing = 4, Margin = new Thickness(0, 2, 0, 0) };
+                    foreach (var raw in release.Body.Split('\n', StringSplitOptions.RemoveEmptyEntries))
                     {
-                        Text = release.Body.Trim(),
-                        FontSize = 12,
-                        TextWrapping = TextWrapping.Wrap,
-                        Foreground = secondary,
-                        IsTextSelectionEnabled = true
-                    });
+                        var line = raw.Trim().TrimStart('-', '*', '#').Trim();
+                        if (line.Length == 0)
+                            continue;
+                        notes.Children.Add(new TextBlock
+                        {
+                            Text = $"•  {line}",
+                            FontSize = 12,
+                            TextWrapping = TextWrapping.Wrap,
+                            Foreground = secondary,
+                            IsTextSelectionEnabled = true
+                        });
+                    }
+                    stack.Children.Add(notes);
+                }
 
                 if (!string.IsNullOrEmpty(release.Url) && Uri.TryCreate(release.Url, UriKind.Absolute, out var releaseUri))
                     stack.Children.Add(new HyperlinkButton
                     {
-                        Content = "GitHub'da aç",
+                        Content = "GitHub'da görüntüle →",
                         NavigateUri = releaseUri,
-                        FontSize = 12
+                        FontSize = 12,
+                        Margin = new Thickness(0, 2, 0, 0)
                     });
 
                 ReleasesList.Children.Add(new Border
                 {
                     Background = new SolidColorBrush(isDark ? Hex(0xFF1F2937) : Hex(0xFFF9FAFB)),
-                    CornerRadius = new CornerRadius(10),
-                    Padding = new Thickness(14, 10, 14, 10),
+                    BorderBrush = new SolidColorBrush(isDark ? Hex(0xFF374151) : Hex(0xFFE5E7EB)),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(12),
+                    Padding = new Thickness(16, 14, 16, 14),
                     Child = stack
                 });
             }

@@ -71,9 +71,10 @@
                     <ScrollViewer x:Name="HomePanel" VerticalScrollBarVisibility="Auto">
                         <StackPanel Spacing="16" Padding="0,0,12,0">
 
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="Hoş geldin" FontSize="30" FontWeight="SemiBold"/>
-                                <TextBlock Text="Windows'unu kendine göre ayarla: görünüm, dock, ikonlar ve uygulama mağazası."
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Hoş geldiniz" FontSize="30" FontWeight="SemiBold"/>
+                                <TextBlock Text="WinTune ile Windows deneyiminizi yönetin: uygulamalar, güncellemeler ve sistem."
+                                           FontSize="13" TextWrapping="Wrap"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                             </StackPanel>
 
@@ -91,10 +92,14 @@
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                         Padding="16" CornerRadius="12">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <FontIcon Glyph="&#xE719;" FontSize="20"/>
-                                        <StackPanel Spacing="2">
-                                            <TextBlock Text="Mağaza" FontWeight="SemiBold"/>
-                                            <TextBlock Text="winget ile uygulama kur / kaldır" FontSize="12"
+                                        <Border Width="40" Height="40" CornerRadius="10"
+                                                Background="{ThemeResource AccentFillColorDefaultBrush}">
+                                            <FontIcon Glyph="&#xE719;" FontSize="20" Foreground="White"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Text="Uygulama Mağazası" FontWeight="SemiBold" FontSize="14"/>
+                                            <TextBlock Text="Onaylı uygulamaları tek tıkla kurun ve yönetin" FontSize="12"
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                         </StackPanel>
                                     </StackPanel>
@@ -104,10 +109,14 @@
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                         Padding="16" CornerRadius="12">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <FontIcon Glyph="&#xE946;" FontSize="20"/>
-                                        <StackPanel Spacing="2">
-                                            <TextBlock Text="Yenilikler" FontWeight="SemiBold"/>
-                                            <TextBlock Text="Sürüm notları ve değişiklikler" FontSize="12"
+                                        <Border Width="40" Height="40" CornerRadius="10"
+                                                Background="{ThemeResource AccentFillColorDefaultBrush}">
+                                            <FontIcon Glyph="&#xE946;" FontSize="20" Foreground="White"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Text="Yenilikler" FontWeight="SemiBold" FontSize="14"/>
+                                            <TextBlock Text="Sürüm notları ve son geliştirmeler" FontSize="12"
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                         </StackPanel>
                                     </StackPanel>
@@ -117,10 +126,14 @@
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                         Padding="16" CornerRadius="12">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <FontIcon Glyph="&#xE713;" FontSize="20"/>
-                                        <StackPanel Spacing="2">
-                                            <TextBlock Text="Ayarlar" FontWeight="SemiBold"/>
-                                            <TextBlock Text="Güncelleme, genel ve sıfırlama" FontSize="12"
+                                        <Border Width="40" Height="40" CornerRadius="10"
+                                                Background="{ThemeResource AccentFillColorDefaultBrush}">
+                                            <FontIcon Glyph="&#xE713;" FontSize="20" Foreground="White"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Text="Ayarlar" FontWeight="SemiBold" FontSize="14"/>
+                                            <TextBlock Text="Güncelleme, tercihler ve sistem bilgisi" FontSize="12"
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                         </StackPanel>
                                     </StackPanel>
@@ -130,12 +143,17 @@
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1" CornerRadius="12" Padding="16">
-                                <StackPanel Spacing="6">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE7F4;" FontSize="16"/>
-                                        <TextBlock Text="Sistem" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <StackPanel Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Border Width="30" Height="30" CornerRadius="8"
+                                                Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                            <FontIcon Glyph="&#xE7F4;" FontSize="15"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Text="Sistem Özeti" FontWeight="SemiBold" FontSize="14"
+                                                   VerticalAlignment="Center"/>
                                     </StackPanel>
-                                    <TextBlock x:Name="HomeSystemText" FontSize="12"
+                                    <TextBlock x:Name="HomeSystemText" FontSize="12" TextWrapping="Wrap"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                 </StackPanel>
                             </Border>
@@ -360,24 +378,38 @@
 
                     <!-- ================= AYARLAR ================= -->
                     <ScrollViewer x:Name="SettingsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Spacing="12" Padding="0,0,12,0">
+                        <StackPanel Spacing="16" Padding="0,0,12,0">
 
-                            <StackPanel Spacing="2" Margin="0,0,0,4">
-                                <TextBlock Text="Ayarlar" FontSize="26" FontWeight="SemiBold"/>
-                                <TextBlock Text="Güncelleme, genel seçenekler, sıfırlama ve uygulama bilgisi."
+                            <!-- Sayfa başlığı -->
+                            <StackPanel Spacing="6" Margin="0,0,0,2">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <FontIcon Glyph="&#xE713;" FontSize="26"
+                                              Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
+                                    <TextBlock Text="Ayarlar" FontSize="28" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                <TextBlock Text="Uygulama tercihleri, güncellemeler ve sistem bilgilerini buradan yönetin."
+                                           FontSize="13" TextWrapping="Wrap"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                             </StackPanel>
 
                             <!-- Güncelleme -->
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1" CornerRadius="12" Padding="16">
-                                <StackPanel Spacing="10">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE895;" FontSize="16"/>
-                                        <TextBlock Text="Güncelleme" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    BorderThickness="1" CornerRadius="12" Padding="18">
+                                <StackPanel Spacing="12">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Border Width="34" Height="34" CornerRadius="9"
+                                                Background="{ThemeResource AccentFillColorDefaultBrush}">
+                                            <FontIcon Glyph="&#xE895;" FontSize="17" Foreground="White"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="Yazılım Güncellemesi" FontSize="16" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Her zaman en son sürümü kullanın" FontSize="12"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                        </StackPanel>
                                     </StackPanel>
-                                    <TextBlock Text="Yeni sürümler GitHub üzerinden denetlenir; kurulum paketi uygulama içinden indirilip başlatılır."
+                                    <TextBlock Text="Yeni sürümler GitHub üzerinden otomatik denetlenir. Güncelleme bulunduğunda paket uygulama içinden güvenle indirilip başlatılır."
                                                FontSize="12" TextWrapping="Wrap"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
@@ -394,7 +426,7 @@
                                     </Grid>
 
                                     <InfoBar x:Name="UpdateBar" IsOpen="False" Severity="Informational"
-                                             Title="Güncelleme" Message="">
+                                             Title="Yeni sürüm mevcut" Message="">
                                         <InfoBar.Content>
                                             <StackPanel Spacing="8" Margin="0,4,0,0">
                                                 <ProgressBar x:Name="UpdateProgress" Visibility="Collapsed"
@@ -416,14 +448,20 @@
                             <!-- Genel -->
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1" CornerRadius="12" Padding="16">
-                                <StackPanel Spacing="10">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE713;" FontSize="16"/>
-                                        <TextBlock Text="Genel" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    BorderThickness="1" CornerRadius="12" Padding="18">
+                                <StackPanel Spacing="12">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Border Width="34" Height="34" CornerRadius="9"
+                                                Background="{ThemeResource AccentFillColorDefaultBrush}">
+                                            <FontIcon Glyph="&#xE713;" FontSize="17" Foreground="White"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="Genel" FontSize="16" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Başlangıç ve Windows entegrasyonu" FontSize="12"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                        </StackPanel>
                                     </StackPanel>
-                                    <TextBlock Text="Uygulamanın çalışma biçimi ve Windows bağlantıları."
-                                               FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
                                     <ToggleSwitch x:Name="StartupSwitch" Header="Windows açılışında başlat"
                                                   OnContent="Açık" OffContent="Kapalı"
@@ -441,13 +479,21 @@
                             <!-- Sıfırlama -->
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1" CornerRadius="12" Padding="16">
-                                <StackPanel Spacing="10">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE7A7;" FontSize="16"/>
-                                        <TextBlock Text="Sıfırlama" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    BorderThickness="1" CornerRadius="12" Padding="18">
+                                <StackPanel Spacing="12">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Border Width="34" Height="34" CornerRadius="9"
+                                                Background="{ThemeResource SystemFillColorCautionBrush}">
+                                            <FontIcon Glyph="&#xE7A7;" FontSize="17" Foreground="White"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="Varsayılana Döndür" FontSize="16" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Windows ayarlarını orijinal haline getirin" FontSize="12"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                        </StackPanel>
                                     </StackPanel>
-                                    <TextBlock Text="Görev çubuğu, masaüstü simgeleri, ikonlar ve başlangıç ayarlarını Windows varsayılanlarına döndürür (tema ve duvar kağıdına dokunmaz) ve Explorer'ı yeniden başlatır."
+                                    <TextBlock Text="Görev çubuğu, masaüstü simgeleri, klasör ikonları ve başlangıç ayarlarını Windows varsayılanlarına döndürür. Tema ve duvar kağıdınız korunur; işlem sonrasında Explorer yeniden başlatılır."
                                                FontSize="12" TextWrapping="Wrap"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                     <Button Click="ResetDefaults_Click">
@@ -462,18 +508,74 @@
                             <!-- Hakkında -->
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1" CornerRadius="12" Padding="16">
-                                <StackPanel Spacing="8">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE946;" FontSize="16"/>
-                                        <TextBlock Text="Hakkında" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    BorderThickness="1" CornerRadius="12" Padding="18">
+                                <StackPanel Spacing="12">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Border Width="34" Height="34" CornerRadius="9"
+                                                Background="{ThemeResource AccentFillColorDefaultBrush}">
+                                            <FontIcon Glyph="&#xE946;" FontSize="17" Foreground="White"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="Hakkında" FontSize="16" FontWeight="SemiBold"/>
+                                            <TextBlock Text="WinTune hakkında bilgiler" FontSize="12"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                        </StackPanel>
                                     </StackPanel>
-                                    <TextBlock Text="WinTune — yerel, offline Windows kişiselleştirme merkezi. MIT lisanslı, açık kaynak."
+
+                                    <TextBlock Text="WinTune, Windows 10 ve 11 için tasarlanmış modern, yerel ve açık kaynaklı bir sistem yönetim merkezidir. Uygulama mağazası, güncelleme yönetimi ve sistem ayarlarını tek bir arayüzde birleştirir."
                                                FontSize="12" TextWrapping="Wrap"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                                    <TextBlock x:Name="OsText" FontSize="12"
+
+                                    <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                            CornerRadius="8" Padding="12">
+                                        <StackPanel Spacing="8">
+                                            <Grid ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Uygulama" FontSize="12" FontWeight="SemiBold"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                                <TextBlock Grid.Column="1" Text="WinTune" FontSize="12"
+                                                           HorizontalAlignment="Right"/>
+                                            </Grid>
+                                            <Grid ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Sürüm" FontSize="12" FontWeight="SemiBold"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                                <TextBlock Grid.Column="1" x:Name="AboutVersionText" FontSize="12"
+                                                           HorizontalAlignment="Right"/>
+                                            </Grid>
+                                            <Grid ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Lisans" FontSize="12" FontWeight="SemiBold"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                                <TextBlock Grid.Column="1" Text="MIT · Açık Kaynak" FontSize="12"
+                                                           HorizontalAlignment="Right"/>
+                                            </Grid>
+                                            <Grid ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Geliştirici" FontSize="12" FontWeight="SemiBold"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                                <TextBlock Grid.Column="1" Text="Lionapp1" FontSize="12"
+                                                           HorizontalAlignment="Right"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock x:Name="OsText" FontSize="12" TextWrapping="Wrap"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                                    <HyperlinkButton Content="GitHub deposu"
+                                    <HyperlinkButton Content="GitHub deposunu ziyaret et →"
                                                      NavigateUri="https://github.com/Lionapp1/WindowsAutomationBot"/>
                                 </StackPanel>
                             </Border>
@@ -483,29 +585,62 @@
 
                     <!-- ================= MAĞAZA ================= -->
                     <ScrollViewer x:Name="StorePanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Spacing="12" Padding="0,0,12,0">
-                            <StackPanel Spacing="2" Margin="0,0,0,4">
-                                <TextBlock Text="Mağaza" FontSize="26" FontWeight="SemiBold"/>
-                                <TextBlock Text="Popüler uygulamaları winget ile tek tıkla kur."
+                        <StackPanel Spacing="16" Padding="0,0,12,0">
+
+                            <!-- Sayfa başlığı -->
+                            <StackPanel Spacing="6" Margin="0,0,0,2">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <FontIcon Glyph="&#xE719;" FontSize="26"
+                                              Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
+                                    <TextBlock Text="Uygulama Mağazası" FontSize="28" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                <TextBlock Text="Onaylı uygulamaları winget üzerinden tek tıkla kurun, güncelleyin ve yönetin."
+                                           FontSize="13" TextWrapping="Wrap"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                             </StackPanel>
 
-                            <TextBlock x:Name="WingetNote" FontSize="12" TextWrapping="Wrap"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            <!-- Durum bilgisi -->
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1" CornerRadius="12" Padding="14,12,14,12">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon x:Name="WingetStatusIcon" Grid.Column="0" Glyph="&#xE73E;"
+                                              FontSize="18" VerticalAlignment="Center"
+                                              Foreground="{ThemeResource SystemFillColorSuccessBrush}"/>
+                                    <TextBlock x:Name="WingetNote" Grid.Column="1" FontSize="12" TextWrapping="Wrap"
+                                               VerticalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </Grid>
+                            </Border>
 
-                            <AutoSuggestBox x:Name="StoreSearchBox" PlaceholderText="Uygulama ara..."
+                            <!-- Arama -->
+                            <AutoSuggestBox x:Name="StoreSearchBox"
+                                            PlaceholderText="Uygulama adı veya açıklaması ile ara..."
                                             QueryIcon="Find"
                                             TextChanged="StoreSearchBox_TextChanged"/>
+
+                            <!-- Uygulama listesi -->
                             <StackPanel x:Name="StoreList" Spacing="8"/>
                         </StackPanel>
                     </ScrollViewer>
 
                     <!-- ================= YENİLİKLER ================= -->
                     <ScrollViewer x:Name="NewsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Spacing="12" Padding="0,0,12,0">
-                            <StackPanel Spacing="2" Margin="0,0,0,4">
-                                <TextBlock Text="Yenilikler" FontSize="26" FontWeight="SemiBold"/>
-                                <TextBlock Text="Sürüm notları ve son değişiklikler."
+                        <StackPanel Spacing="16" Padding="0,0,12,0">
+
+                            <!-- Sayfa başlığı -->
+                            <StackPanel Spacing="6" Margin="0,0,0,2">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <FontIcon Glyph="&#xE946;" FontSize="26"
+                                              Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
+                                    <TextBlock Text="Yenilikler" FontSize="28" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                <TextBlock Text="Yeni sürümler, geliştirmeler ve tüm değişiklikler."
+                                           FontSize="13" TextWrapping="Wrap"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                             </StackPanel>
 
@@ -523,7 +658,7 @@
                             <TextBlock x:Name="NewsStatus" FontSize="12" TextWrapping="Wrap"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
-                            <StackPanel x:Name="ReleasesList" Spacing="8"/>
+                            <StackPanel x:Name="ReleasesList" Spacing="10"/>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
