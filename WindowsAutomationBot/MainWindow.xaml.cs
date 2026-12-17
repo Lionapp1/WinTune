@@ -907,16 +907,61 @@ public sealed partial class MainWindow : Window
 
                 if (!string.IsNullOrWhiteSpace(release.Body))
                 {
-                    // Notları satırlara ayır, madde işaretiyle göster
-                    var notes = new StackPanel { Spacing = 4, Margin = new Thickness(0, 2, 0, 0) };
-                    foreach (var raw in release.Body.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                    // Markdown benzeri notları akıllıca ayrıştır: başlıklar, maddeler, ayırıcılar
+                    var notes = new StackPanel { Spacing = 5, Margin = new Thickness(0, 2, 0, 0) };
+                    foreach (var raw in release.Body.Split('\n'))
                     {
-                        var line = raw.Trim().TrimStart('-', '*', '#').Trim();
+                        var line = raw.Trim();
                         if (line.Length == 0)
                             continue;
+
+                        // Ayırıcı satır — atla
+                        if (line is "---" or "***" or "___")
+                            continue;
+
+                        // Bölüm başlığı (### Yenilikler)
+                        if (line.StartsWith("### "))
+                        {
+                            notes.Children.Add(new TextBlock
+                            {
+                                Text = line[4..].Trim(),
+                                FontSize = 12,
+                                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                                Foreground = new SolidColorBrush(Hex(0xFF2563EB)),
+                                Margin = new Thickness(0, 6, 0, 0)
+                            });
+                            continue;
+                        }
+
+                        // Ana başlık (## WinTune vX) — kartta zaten gösteriliyor, atla
+                        if (line.StartsWith("## "))
+                            continue;
+
+                        // Madde (- veya *)
+                        var isBullet = line.StartsWith("- ") || line.StartsWith("* ");
+                        var text = isBullet ? line[2..].Trim() : line;
+
+                        // **kalın** işaretlerini temizle
+                        text = text.Replace("**", string.Empty);
+
+                        // Kurulum linki satırı — ayrı göster
+                        if (text.StartsWith("**Kurulum:**") || text.StartsWith("Kurulum:"))
+                        {
+                            notes.Children.Add(new TextBlock
+                            {
+                                Text = text,
+                                FontSize = 11,
+                                TextWrapping = TextWrapping.Wrap,
+                                Foreground = secondary,
+                                IsTextSelectionEnabled = true,
+                                Margin = new Thickness(0, 4, 0, 0)
+                            });
+                            continue;
+                        }
+
                         notes.Children.Add(new TextBlock
                         {
-                            Text = $"•  {line}",
+                            Text = isBullet ? $"•  {text}" : text,
                             FontSize = 12,
                             TextWrapping = TextWrapping.Wrap,
                             Foreground = secondary,
